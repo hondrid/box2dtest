@@ -1,0 +1,11 @@
+ButtonBase.png
+size:256,64
+repeat:none
+ButtonBase1
+bounds:104,2,32,32
+ButtonBase2
+bounds:36,2,32,32
+ButtonBase3
+bounds:2,2,32,32
+ButtonBase4
+bounds:70,2,32,32

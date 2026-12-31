@@ -1,0 +1,9 @@
+Button.png
+size:128,64
+repeat:none
+Button1
+bounds:36,2,32,32
+Button2
+bounds:2,2,32,32
+Button3
+bounds:70,2,32,32
