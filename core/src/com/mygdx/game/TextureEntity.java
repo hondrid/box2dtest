@@ -35,7 +35,8 @@ public class TextureEntity extends Texture implements Disposable
 	public TextureEntity(String s)
 	{
 		this();
-		pm = new Pixmap(new FileHandle(s));
+		// internal also finds the assets on the classpath, so the working directory does not matter
+		pm = new Pixmap(com.badlogic.gdx.Gdx.files.internal(s));
 		dirty = true;
 		update();
 	}

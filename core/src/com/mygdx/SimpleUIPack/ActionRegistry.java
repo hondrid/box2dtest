@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
+import com.mygdx.game.MainApp;
 
-import Main.ApothecaryGuide.MainApp;
 
 public class ActionRegistry
 {

@@ -8,9 +8,10 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
+
+import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiPanelDef;
-import com.mygdx.game.MainApp;
 
 public class uiPanel extends uiBase
 {

@@ -14,9 +14,9 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Array;
-import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
-import com.mygdx.game.MainApp;
 
+import com.mygdx.game.MainApp;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 
 public class uiBase extends PolygonSprite implements UIRendering
 {
@@ -54,7 +54,8 @@ public class uiBase extends PolygonSprite implements UIRendering
 	private ArrayList<Object> AppData;
 	
 	public static DynamicParser DP = new DynamicParser();
-	private static uiBaseDefinition def;
+	public uiBaseDefinition def;
+	public String id;
 	
 	public uiBase() 
 	{
@@ -256,30 +257,23 @@ public class uiBase extends PolygonSprite implements UIRendering
 	public void add(uiBase ele)
 	{
 		isParent = true;
-		
-		ele.VRect.setX(VRect.x + ele.VRect.x);
-		ele.VRect.setY(VRect.y + ele.VRect.y);
-		
-	    float parentW = this.VRect.width;
-	    float parentH = this.VRect.height;
-	    
-	    float w = DP.parseString(ele.def.VRect.ws, 0, 0, parentW, parentH);
-	    float h = DP.parseString(ele.def.VRect.hs, 0, 0, parentW, parentH);
-	    float x = DP.parseString(ele.def.VRect.xs, w, h, parentW, parentH);
-	    float y = DP.parseString(ele.def.VRect.ys, w, h, parentW, parentH);
-	    
-	    ele.VRect.set(VRect.x+x, VRect.y+y, w, h);
-		
-		if(ele instanceof uiSlider)
+		float x = ele.VRect.x, y = ele.VRect.y, w = ele.VRect.width, h = ele.VRect.height;
+
+		// Strings in the layout are relative to this element; otherwise the rect is already an offset.
+		if(ele.def!=null && ele.def.VRect!=null && ele.def.VRect.xs!=null)
 		{
-			uiSlider.class.cast(ele).initMoveBounds(ele.VRect.x,ele.VRect.y);
+			w = DP.parseString(ele.def.VRect.ws, 0, 0, VRect.width, VRect.height);
+			h = DP.parseString(ele.def.VRect.hs, 0, 0, VRect.width, VRect.height);
+			x = DP.parseString(ele.def.VRect.xs, w, h, VRect.width, VRect.height);
+			y = DP.parseString(ele.def.VRect.ys, w, h, VRect.width, VRect.height);
 		}
-		else if(ele instanceof uiLabelPanel)
+
+		ele.translate(VRect.x + x - ele.VRect.x, VRect.y + y - ele.VRect.y);
+		ele.VRect.setSize(w, h);
+		if(ele instanceof uiLabelPanel)
 		{
-			uiLabelPanel.class.cast(ele).rewrap();
+			((uiLabelPanel)ele).rewrap();
 		}
-		
-		ele.type.uiClass.cast(ele).updateSubs(VRect);
 		ele.setParent(this);
 		subs.add(ele);
 
@@ -288,24 +282,26 @@ public class uiBase extends PolygonSprite implements UIRendering
 			System.out.println(ele+" added to " + this+" on "+ParentScreen.type);
 		}
 	}
-	
+
+	/** Moves this element and everything inside it. */
+	public void translate(float dx, float dy)
+	{
+		VRect.x += dx;
+		VRect.y += dy;
+		for(uiBase b : subs)
+		{
+			b.translate(dx, dy);
+		}
+	}
+
 	public void updateSubs()
 	{
-		
-	
 	}
 
 	public void updateSubs(Rectangle r)
 	{
-		for(uiBase b : subs)
-		{
-			if(b.type==ui.Slider)
-			{
-				((uiSlider)b).initMoveBounds(b.VRect.x+r.x, b.VRect.y+r.y);
-			}
-		}
 	}
-	
+
 	public void remove(uiBase ele)
 	{
 		if(subs.contains(ele))
@@ -587,6 +583,10 @@ public class uiBase extends PolygonSprite implements UIRendering
 		uiColor = c;
 		uiColorD = c.cpy().mul(0.5f,0.5f,0.5f,1f);
 		uiColorH = c.cpy().mul(0.75f,0.75f,0.75f,1f);
+		for(uiBase b : subs)
+		{
+			b.setUiColor(c);
+		}
 	}
 	
 	public Object[] GetApp()

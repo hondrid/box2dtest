@@ -1,0 +1,12 @@
+{
+  "screen": "WorldGeneration",
+  "ui": {
+    "type": "uiPanel",
+    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+    "subs": [
+      { "type": "uiTextField", "id": "worldName", "initLabel": "Enter Name", "VRect": { "xs": "874", "ys": "358", "ws": "172", "hs": "32" } },
+      { "type": "uiButton", "label": "Create", "action": "createWorld", "bordered": true, "VRect": { "xs": "896", "ys": "324", "ws": "128", "hs": "32" } },
+      { "type": "uiButton", "label": "Back", "action": "openMainMenu", "bordered": true, "VRect": { "xs": "896", "ys": "290", "ws": "128", "hs": "32" } }
+    ]
+  }
+}

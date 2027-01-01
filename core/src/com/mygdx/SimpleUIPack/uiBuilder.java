@@ -5,6 +5,7 @@ import java.util.ArrayList;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Rectangle;
+
 import com.mygdx.SimpleUIPack.JSONDefinitions.*;
 
 
@@ -22,6 +23,8 @@ public class uiBuilder
 		ui type = ui.fromName(def.type);
 		uiBase element = createUIFromEnum(type, def, appData);
 		
+		element.def = def;
+		element.id = def.id;
 		type.uiClass.cast(element).configure(def);
 		
 		//instanceCheck(def, element, appData);

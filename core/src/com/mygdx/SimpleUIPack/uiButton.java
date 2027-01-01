@@ -9,10 +9,10 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
+
+import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiButtonDef;
-import com.mygdx.game.MainApp;
-
 public class uiButton extends uiBase
 {
 	public String label = "";
@@ -82,12 +82,8 @@ public class uiButton extends uiBase
 		cam = getCamera();
 		uiColor = g.getUiColor();
 
-		if(first)
-		{
-			font = g.getFont();
-			layout.setText(font, label);
-			first = false;
-		}
+		font = g.getFont();
+		layout.setText(font, label);
 		
 		if(getBordered())
 		{
@@ -146,7 +142,6 @@ public class uiButton extends uiBase
 	public void setLabel(String s)
 	{
 		label = s;
-		draw();
 	}
 	
 	public String getLabel()
@@ -239,7 +234,7 @@ public class uiButton extends uiBase
 	
 	public void dispose()
 	{
-		this.dispose();
+		// Textures are shared by every element, so one button must not free them.
 	}
 
 }

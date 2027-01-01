@@ -11,7 +11,9 @@ import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
+
 import com.mygdx.game.MainApp;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 
 public class uiPiPScreen extends uiBase 
 {

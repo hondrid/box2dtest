@@ -8,13 +8,10 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.PolygonRegion;
-import com.badlogic.gdx.graphics.g2d.PolygonSprite;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.mygdx.SimpleUIPack.ScreenBase;
 
 public class ScreenGame extends ScreenBase
 {
@@ -26,12 +23,6 @@ public class ScreenGame extends ScreenBase
 	 * 
 	 * 
 	 */
-	private static Texture img = new Texture("lolwtf.png");
-	private static float[] vert = {0,0, 0,6480, 8640,6480, 8640,0};
-	private static short[] tris = {0,1,2,0,3,2};
-	private static TextureRegion tr = new TextureRegion(img);
-	private static PolygonRegion pr = new PolygonRegion(tr,vert,tris);
-	private static PolygonSprite mainSBS = new PolygonSprite(pr);
 	
 	boolean debug = false, pause = false;
 	final MainApp g;
@@ -42,23 +33,14 @@ public class ScreenGame extends ScreenBase
 	private float pMove = 0f, pTurn = 0f;
 	private TextureOverlay ov = new TextureOverlay();
 	
-	//pause menu buttons
-	uiButton resume = new uiButton(rwidth2,1050,128,24,"Resume",true), 
-			Exit = new uiButton(rwidth2,1020,128,24,"Exit!",true),
-			MainMenu = new uiButton(rwidth2,990,128,24,"To Menu!",true);
-	
 	BitmapFont font;
 	
-	public ScreenGame(final MainApp g) 
+	public ScreenGame(ArrayList<Object> data) 
 	{
-		// TODO Auto-generated constructor stub
-		this.g = g;
-		elements.add(resume);
-		elements.add(Exit);
-		elements.add(MainMenu);
+		super(data);
+		g = (MainApp) getMainApp();
 		font = g.getFont();
-		camera = new OrthographicCamera();
-		camera.setToOrtho(false,1920,1080);
+		camera = getCamera();
 		ship = new EntityPlayerShip();
 		locs = new LocationsEntity();
 		movingEnts = new ArrayList<EntityVectorBase>();
@@ -98,6 +80,7 @@ public class ScreenGame extends ScreenBase
 			
 			
 			camera.update();
+			g.batch.setProjectionMatrix(camera.combined);
 			
 			ship.move(pMove,pTurn);
 			
@@ -181,7 +164,7 @@ public class ScreenGame extends ScreenBase
 			//draw
 			g.batch.begin();
 				Gdx.gl.glEnable(GL20.GL_BLEND);
-				g.batch.draw(mainSBS.getRegion(),0,0);
+				Backdrop.draw(g.batch);
 				ship.draw(g.batch);
 				for(EntityVectorBase e : ents)
 				{
@@ -214,7 +197,7 @@ public class ScreenGame extends ScreenBase
 		}
 		else
 		{
-			pause();
+			super.render(delta); // draws the pause menu from the layout
 		}
 	}
 	private void debug()
@@ -269,43 +252,38 @@ public class ScreenGame extends ScreenBase
 		
 	}
 
+	public void resumeGame()
+	{
+		setPause(false);
+		g.saveCurOverlay(ov.getPixmapHandle());
+	}
+	
+	public void saveAndExit()
+	{
+		setPause(false);
+		g.saveCurOverlay(ov.getPixmapHandle());
+		dispose();
+		Gdx.app.exit();
+	}
+	
+	public void saveAndQuitToMenu()
+	{
+		setPause(false);
+		g.saveShipData(ship);
+		g.saveCurOverlay(ov.getPixmapHandle());
+		dispose();
+		g.changeScreen("MainMenu");
+	}
+
+	// Called when the window is minimised; the in-game menu is Escape.
 	@Override
 	public void pause() 
 	{
-		// Add g.saveShipData
-		//
-		if(resume.getClicked())
-		{
-			setPause(false);
-			g.saveCurOverlay(ov.getPixmapHandle());
-		}
-		if(Exit.getClicked())
-		{
-			setPause(false);
-			g.saveCurOverlay(ov.getPixmapHandle());
-			dispose();
-			Gdx.app.exit();
-		}
-		if(MainMenu.getClicked())
-		{
-			setPause(false);
-			g.saveShipData(ship);
-			g.saveCurOverlay(ov.getPixmapHandle());
-			dispose();
-			g.changeScreen(0);
-		}
-		for(uiBase b : elements)
-		{
-			b.draw(g,camera);
-		}
-		
 	}
 
 	@Override
 	public void resume()
 	{
-		// TODO Auto-generated method stub
-		
 	}
 
 	@Override

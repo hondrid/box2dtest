@@ -1,0 +1,12 @@
+{
+  "screen": "Game",
+  "ui": {
+    "type": "uiPanel",
+    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+    "subs": [
+      { "type": "uiButton", "label": "Resume", "action": "resumeGame", "bordered": true, "VRect": { "xs": "896", "ys": "1038", "ws": "128", "hs": "24" } },
+      { "type": "uiButton", "label": "Exit!", "action": "saveAndExit", "bordered": true, "VRect": { "xs": "896", "ys": "1008", "ws": "128", "hs": "24" } },
+      { "type": "uiButton", "label": "To Menu!", "action": "saveAndMenu", "bordered": true, "VRect": { "xs": "896", "ys": "978", "ws": "128", "hs": "24" } }
+    ]
+  }
+}

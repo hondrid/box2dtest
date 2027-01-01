@@ -39,6 +39,8 @@ project(":core") {
         api "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
         api "com.github.tommyettinger:jbump:1.0.2"
         api "com.kotcrab.vis:vis-ui:1.4.11"
+        // used by the UI pack to evaluate layout expressions
+        api "net.objecthunter:exp4j:0.4.8"
         
     }
 }

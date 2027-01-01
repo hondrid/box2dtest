@@ -8,9 +8,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
+
+import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiSliderDef;
-import com.mygdx.game.MainApp;
 
 public class uiSlider extends uiButton
 {
@@ -598,5 +599,21 @@ public class uiSlider extends uiButton
 			Rectangle rect = new Rectangle(d.moveBounds.x, d.moveBounds.y, d.moveBounds.width, d.moveBounds.height);
 		}
 		e.setInverse(d.inverse);
+	}
+
+	@Override
+	public void translate(float dx, float dy)
+	{
+		super.translate(dx, dy);
+		if(moveBounds!=null)
+		{
+			moveBounds.x += dx;
+			moveBounds.y += dy;
+		}
+		if(safetyBounds!=null)
+		{
+			safetyBounds.x += dx;
+			safetyBounds.y += dy;
+		}
 	}
 }

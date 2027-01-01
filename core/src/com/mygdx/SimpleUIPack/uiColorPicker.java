@@ -6,9 +6,10 @@ import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Rectangle;
+
+import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiColorPickerDef;
-import com.mygdx.game.MainApp;
 
 
 //sliders need fixing
@@ -22,6 +23,7 @@ public class uiColorPicker extends uiPanel
 	private uiNumberField Red, Green, Blue;
 	private TexturePixmapHandler pmh;
 	private Color c = new Color(1,1,1,1);
+	private boolean selectRequested = false;
 	
 	public uiColorPicker(Rectangle r, ArrayList<Object> data)
 	{
@@ -98,7 +100,7 @@ public class uiColorPicker extends uiPanel
 			Blue.setCurValue((int) (ct.b*255f));
 		}
 		
-		if(select.clicked)
+		if(selectRequested)
 		{
 			Color newUIColor = new Color(choice.getBackground());
 			g.setUiColor(newUIColor);
@@ -106,7 +108,7 @@ public class uiColorPicker extends uiPanel
 			{
 				b.setUiColor(newUIColor);
 			}
-			select.setClicked(false);
+			selectRequested = false;
 		}
 		
 		g.batch.begin();
@@ -128,7 +130,7 @@ public class uiColorPicker extends uiPanel
 			System.out.println(ele+" added to " + this+" on "+getParentScreen());
 		}
 		
-		ele.VRect = new Rectangle( VRect.x+ele.VRect.x, VRect.y+ele.VRect.y, ele.VRect.width, ele.VRect.height);
+		ele.translate(VRect.x, VRect.y);
 		
 		if(ele.type==ui.LabelPanel)
 		{
@@ -140,34 +142,12 @@ public class uiColorPicker extends uiPanel
 	}
 	
 	@Override
-	public void updateSubs(Rectangle r)
+	public void translate(float dx, float dy)
 	{
-		
-		for(uiBase b : subs)
-		{
-			Rectangle temp = new Rectangle(r.x+b.VRect.x, r.y+b.VRect.y ,b.VRect.width, b.VRect.height);
-			if(b.type!=ui.NumberField)
-			{
-				if(b.type==ui.Slider)
-				{
-					((uiSlider)b).initMoveBounds(temp.x, temp.y);
-				}
-				else if(b.type==ui.Slider2D)
-				{
-					((uiSlider2D)b).initMoveBounds(temp.x, temp.y);
-				}
-				else
-				{
-					b.initVRect(temp);
-				}
-			}
-			else
-			{
-				((uiNumberField)b).updateSubs(r);
-			}
-		}
-		pmh.setXY(r.x, r.y);
+		super.translate(dx, dy);
+		pmh.setXY(VRect.x, VRect.y);
 	}
+	
 	@Override
 	public boolean contains(float x, float y)
 	{
@@ -193,6 +173,10 @@ public class uiColorPicker extends uiPanel
 				rb = sb.type.uiClass.cast(sb).uiClickCheck(x, y, ip, button);
 				if(rb)
 				{
+					if(sb==select)
+					{
+						selectRequested = true;
+					}
 					if(!ip.clickedContains(sb))
 					{
 						ip.addClickedElement(sb);

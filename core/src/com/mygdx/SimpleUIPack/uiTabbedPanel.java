@@ -10,10 +10,11 @@ import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
+
+import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiTabDef;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiTabbedPanelDef;
-import com.mygdx.game.MainApp;
 
 public class uiTabbedPanel extends uiPanel
 {
@@ -90,10 +91,8 @@ public class uiTabbedPanel extends uiPanel
 	public void addElementToTab(uiBase ele, String tab)
 	{
 		subsubs.get(tab).add(ele);
-		Rectangle newRect = new Rectangle(VRect.x+ele.VRect.x+ele.VRect.width/2, VRect.y+ele.VRect.y+ele.VRect.height/2, ele.VRect.width,ele.VRect.height);
-		ele.initVRect(newRect);
-		ele.type.uiClass.cast(ele).updateSubs(newRect);
-
+		// The element's rect is relative to this panel.
+		ele.translate(VRect.x, VRect.y);
 		ele.setParent(this);
 		if(getMainApp().debug)
 		{
@@ -227,6 +226,7 @@ public class uiTabbedPanel extends uiPanel
 				rb = s.type.uiClass.cast(s).uiClickCheck(x, y, ip, button);
 				if(rb)
 				{
+					setSelected(subs.indexOf(s));
 					if(!ip.clickedContains(s))
 					{
 						ip.addClickedElement(s);
@@ -271,19 +271,36 @@ public class uiTabbedPanel extends uiPanel
 			System.out.println(ele+" added to " + this+" on "+getParentScreen());
 		}
 		
-		Rectangle newVRect = new Rectangle();
-		newVRect.set( VRect.x+ele.VRect.x, VRect.y+ele.VRect.y, ele.VRect.width, ele.VRect.height);
-		ele.VRect.set(newVRect);
-		ele.type.uiClass.cast(ele).updateSubs(newVRect);
-		if(ele.type==ui.LabelPanel)
-		{
-			((uiLabelPanel)ele).rewrap();
-		}
-		
+		ele.translate(VRect.x, VRect.y);
 		subs.add(ele);
 		ele.setParent(this);
 	}
 	
+	@Override
+	public void translate(float dx, float dy)
+	{
+		super.translate(dx, dy);
+		for(ArrayList<uiBase> tab : subsubs.values())
+		{
+			for(uiBase b : tab)
+			{
+				b.translate(dx, dy);
+			}
+		}
+	}
+	
+	@Override
+	public void setUiColor(com.badlogic.gdx.graphics.Color c)
+	{
+		super.setUiColor(c);
+		for(ArrayList<uiBase> tab : subsubs.values())
+		{
+			for(uiBase b : tab)
+			{
+				b.setUiColor(c);
+			}
+		}
+	}
 	
 	public HashMap<String,ArrayList<uiBase>> getSubsubs()
 	{

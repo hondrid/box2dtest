@@ -7,11 +7,8 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.PolygonRegion;
-import com.badlogic.gdx.graphics.g2d.PolygonSprite;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.mygdx.SimpleUIPack.ScreenBase;
 
 public class ScreenTest extends ScreenBase
 {
@@ -20,12 +17,6 @@ public class ScreenTest extends ScreenBase
 	private OrthographicCamera camera;
 	
 	
-	private static Texture img = new Texture("lolwtf.png");
-	private static float[] vert = {0,0, 0,6480, 8640,6480, 8640,0};
-	private static short[] tris = {0,1,2,0,3,2};
-	private static TextureRegion tr = new TextureRegion(img);
-	private static PolygonRegion pr = new PolygonRegion(tr,vert,tris);
-	private static PolygonSprite mainSBS = new PolygonSprite(pr);
 	
 	private TextureOverlay ov = new TextureOverlay();
 	//PlayerShip shit = new PlayerShip();
@@ -34,9 +25,10 @@ public class ScreenTest extends ScreenBase
 	private BitSet piss = new BitSet(10);
 	
 	private int i = -100;
-	public ScreenTest(final MainApp g)
+	public ScreenTest(java.util.ArrayList<Object> data)
 	{
-		this.g = g;
+		super(data);
+		this.g = (MainApp) getMainApp();
 		camera = new OrthographicCamera();
 		camera.setToOrtho(false,1920,1080);
 		
@@ -63,7 +55,7 @@ public class ScreenTest extends ScreenBase
 		//ov.revealArea(shit.getPos().x,shit.getPos().y);
 		g.batch.begin();
 			Gdx.gl.glEnable(GL20.GL_BLEND);
-			g.batch.draw(mainSBS.getRegion(),0,0);
+			Backdrop.draw(g.batch);
 			//shit.draw(g.batch);
 			ov.draw(g.batch);
 		g.batch.end();

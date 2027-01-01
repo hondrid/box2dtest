@@ -1,0 +1,13 @@
+{
+  "screen": "MainMenu",
+  "ui": {
+    "type": "uiPanel",
+    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+    "subs": [
+      { "type": "uiButton", "label": "Start", "action": "startGame", "bordered": true, "id": "start", "VRect": { "xs": "896", "ys": "524", "ws": "128", "hs": "32" } },
+      { "type": "uiButton", "label": "Settings", "action": "openSettings", "bordered": true, "VRect": { "xs": "896", "ys": "492", "ws": "128", "hs": "32" } },
+      { "type": "uiButton", "label": "Exit!", "action": "exitApp", "bordered": true, "VRect": { "xs": "896", "ys": "460", "ws": "128", "hs": "32" } },
+      { "type": "uiButton", "label": "Editor", "action": "openEditor", "bordered": true, "VRect": { "xs": "896", "ys": "428", "ws": "128", "hs": "32" } }
+    ]
+  }
+}

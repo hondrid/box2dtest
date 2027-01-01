@@ -5,17 +5,18 @@ import java.util.ArrayList;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+
+import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiTextFieldDef;
-import com.mygdx.game.MainApp;
-
 
 public class uiTextField extends uiButton
 {
 	private boolean set;
-	private String initLabel, label;
+	private String initLabel = "", label = "";
 	private BitmapFont font;
 	private boolean labelUpdate = false;
 	private int checks = 0;
@@ -37,6 +38,11 @@ public class uiTextField extends uiButton
 		initLabel = s;
 		setToggable(true);
 	}
+	public uiTextField(Rectangle r, ArrayList<Object> data)
+	{
+		this(r.x, r.y, r.width, r.height, "", true, data);
+	}
+
 	@Override
 	public void draw()
 	{
@@ -191,11 +197,13 @@ public class uiTextField extends uiButton
 	{
 		uiTextFieldDef d = (uiTextFieldDef) def;
 		uiTextField e = this;
-		e.setSet(d.set);
+		// initLabel is the placeholder, unless "set" says it is a real value.
 		if(d.initLabel!=null)
 		{
-			e.setLabel(d.initLabel);
+			e.initLabel = d.initLabel;
+			e.label = d.initLabel;
 		}
+		e.setSet(d.set);
 	}
 	
 }

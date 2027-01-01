@@ -1,0 +1,14 @@
+{
+  "screen": "Settings",
+  "ui": {
+    "type": "uiPanel",
+    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+    "subs": [
+      { "type": "uiButton", "label": "Back", "action": "openMainMenu", "bordered": true, "VRect": { "xs": "896", "ys": "12", "ws": "128", "hs": "32" } },
+      { "type": "uiTabbedPanel", "bordered": true, "options": ["Game", "Video", "Interface"], "VRect": { "xs": "704", "ys": "284", "ws": "512", "hs": "512" },
+        "subsubs": [
+          { "tab": "Interface", "tabsubs": [ { "type": "uiColorPicker", "VRect": { "xs": "256", "ys": "256", "ws": "256", "hs": "256" } } ] }
+        ] }
+    ]
+  }
+}

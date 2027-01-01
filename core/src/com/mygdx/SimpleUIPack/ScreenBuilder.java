@@ -8,9 +8,8 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Json;
-
-import Main.ApothecaryGuide.MainApp;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.ScreenDefinition;
+import com.mygdx.SimpleUIPack.JSONDefinitions.ScreenDefinition;
+import com.mygdx.game.MainApp;
 
 public class ScreenBuilder
 {

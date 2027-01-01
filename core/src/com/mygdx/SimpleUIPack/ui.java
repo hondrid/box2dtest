@@ -1,7 +1,6 @@
 package com.mygdx.SimpleUIPack;
 
 
-
 public enum ui
 {
 	AnimatedBackground("uiAnimatedBackground",-2,uiAnimatedBackground.class),

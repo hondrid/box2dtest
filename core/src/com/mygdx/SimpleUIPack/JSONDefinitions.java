@@ -26,6 +26,7 @@ public abstract class JSONDefinitions
 	public static class uiBaseDefinition
 	{
 	    public String type, Color;
+	    public String id;
 	    public RectangleParsable VRect;
 	    public boolean focusable;
 	    public boolean draggable;

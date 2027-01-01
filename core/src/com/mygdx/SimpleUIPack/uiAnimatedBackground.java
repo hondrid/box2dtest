@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiAnimatedBackgroundDef;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import com.mygdx.game.MainApp;
 
 public class uiAnimatedBackground extends uiBase
 {

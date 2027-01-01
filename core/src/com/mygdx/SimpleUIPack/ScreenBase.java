@@ -14,8 +14,8 @@ import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.mygdx.game.MainApp;
 
-import Main.ApothecaryGuide.MainApp;
 /*
  * work on pip, screens should beable to display screens, and if zoomable transition to said PiP screen.
  * 
@@ -424,6 +424,11 @@ public class ScreenBase implements Screen
 			drawElements();
 		}
 		return zoomAmount;
+	}
+
+	protected void onBuilt() {
+		// TODO Auto-generated method stub
+		
 	}
 	
 }

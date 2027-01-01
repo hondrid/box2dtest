@@ -8,9 +8,10 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
+
+import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiScrollPanelDef;
-import com.mygdx.game.MainApp;
 
 public class uiScrollPanel extends uiLabelPanel
 {
@@ -29,12 +30,13 @@ public class uiScrollPanel extends uiLabelPanel
         
         viewport.set(VRect);
 
-        Up = new uiButton(viewport.width + 16, VRect.getY() + VRect.getHeight() - 11, 24, 24, "▲", true, data);
-        Down = new uiButton(viewport.width + 16, VRect.getY() + 12, 24, 24, "▼", true, data);
-        Slider = new uiSlider(viewport.width + 16, 0, 0, (int) (VRect.height / 8), data); 
+        Up = new uiButton(VRect.x + VRect.width + 4, VRect.y + VRect.height - 24, 24, 24, "▲", true, data);
+        Down = new uiButton(VRect.x + VRect.width + 4, VRect.y, 24, 24, "▼", true, data);
+        Slider = new uiSlider(VRect.x + VRect.width + 4, VRect.y + 28, 0, 1, VRect.height - 44, data);
         Slider.setInverse(true);
-        Slider.startMin(); 
-        
+        Slider.initMoveBounds(VRect.x + VRect.width + 4, VRect.y + 28);
+        Slider.setValue(0);
+
         subs.add(Up); 
         subs.add(Down);
         subs.add(Slider);
@@ -109,7 +111,7 @@ public class uiScrollPanel extends uiLabelPanel
         ele.setParent(this);
         subs.add(ele);
         count++;
-        Slider.setMax(Math.max(0, count - 1));
+        Slider.setMax(Math.max(1, count - 1));
         recalculatePositions();
     }
 
@@ -129,18 +131,11 @@ public class uiScrollPanel extends uiLabelPanel
         }
     }
 
-    public void updateSubs(Rectangle newRect)
+    @Override
+    public void translate(float dx, float dy)
     {
-        VRect.set(newRect);
+        super.translate(dx, dy);
         viewport.set(VRect);
-
-        Up.initVRect(new Rectangle(newRect.x + VRect.width - Up.VRect.width / 2, newRect.y + VRect.height / 2 - Up.VRect.height / 2, Up.VRect.width, Up.VRect.height));
-        Down.initVRect(new Rectangle(newRect.x + VRect.width - Down.VRect.width / 2, newRect.y - VRect.height / 2 + Down.VRect.height / 2, Down.VRect.width, Down.VRect.height));
-        Slider.initMoveBounds(newRect.x + VRect.width - Slider.VRect.width, newRect.y - VRect.height / 2 - Up.VRect.height / 2 - 4);
-        Slider.setLength(VRect.height - Down.VRect.height - Up.VRect.height);
-        Slider.setMax(Math.max(0, count - 1));
-
-        recalculatePositions();
     }
 
     public void setViewing(int v)
@@ -183,7 +178,7 @@ public class uiScrollPanel extends uiLabelPanel
     public void reset()
     {
         viewing = 0;
-        Selected = 0;
+        Selected = -1;
         recalculatePositions();
     }
 
@@ -215,7 +210,11 @@ public class uiScrollPanel extends uiLabelPanel
                 if (button == Buttons.LEFT)
                 {
                     rb = b.type.uiClass.cast(b).uiClickCheck(x, y, ip, button);
-                    if (rb) return true;
+                    if (rb)
+                    {
+                        setSelected(i);
+                        return true;
+                    }
                 }
             }
         }
@@ -228,5 +227,6 @@ public class uiScrollPanel extends uiLabelPanel
         uiScrollPanelDef d = (uiScrollPanelDef) def;
         uiScrollPanel e = this;
         e.setFocusable(true);
+        e.setBordered(d.bordered);
     }
 }

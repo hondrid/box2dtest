@@ -1,0 +1,14 @@
+{
+  "screen": "WorldLoad",
+  "ui": {
+    "type": "uiPanel",
+    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+    "subs": [
+      { "type": "uiScrollPanel", "id": "worlds", "bordered": true, "VRect": { "xs": "832", "ys": "476", "ws": "256", "hs": "128" } },
+      { "type": "uiButton", "label": "load", "action": "loadWorld", "bordered": true, "VRect": { "xs": "976", "ys": "444", "ws": "96", "hs": "32" } },
+      { "type": "uiButton", "label": "create", "action": "openWorldGeneration", "bordered": true, "VRect": { "xs": "848", "ys": "444", "ws": "96", "hs": "32" } },
+      { "type": "uiButton", "label": "Back", "action": "openMainMenu", "bordered": true, "VRect": { "xs": "992", "ys": "396", "ws": "64", "hs": "32" } },
+      { "type": "uiLabelPanel", "id": "selected", "colored": false, "VRect": { "xs": "864", "ys": "396", "ws": "128", "hs": "32" } }
+    ]
+  }
+}

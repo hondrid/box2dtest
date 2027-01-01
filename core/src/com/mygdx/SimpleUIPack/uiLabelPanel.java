@@ -10,9 +10,10 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.PolygonSprite;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
+
+import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiLabelPanelDef;
-import com.mygdx.game.MainApp;
 
 public class uiLabelPanel extends uiColorablePanel
 {
@@ -56,39 +57,30 @@ public class uiLabelPanel extends uiColorablePanel
 		cam = getCamera();
 		uiColor = getUiColor();
 		
+		super.draw();
+
 		g.shape.setProjectionMatrix(cam.combined);
-		
+		font.getData().setScale(fontScale, fontScale);
+		font.setColor(textColor);
 		g.batch.begin();
-		g.shape.begin(ShapeType.Line);
-			g.shape.setColor(uiColor);
-			font.getData().setScale(fontScale, fontScale);
 			int offset = 1;
 			Rectangle temp = new Rectangle();
 			for(String s : linesList)
 			{
 				layout.setText(font, s);
 				temp.set(VRect.x+4, (VRect.y+VRect.height-fontScale*offset*layout.height/2)-fontScale*offset*layout.height, layout.width, layout.height+2);
-
-					font.draw(g.batch, s, temp.x, temp.y+fontScale*layout.height);
-					if(debug&&debugDraw)
-					{
-						g.shape.rect(temp);
-					}
-				
-			
+				font.draw(g.batch, s, temp.x, temp.y+fontScale*layout.height);
 				offset++;
 			}
-			font.getData().setScale(1f, 1f);
 		g.batch.end();
-		g.shape.end();
+		font.getData().setScale(1f, 1f);
 		font.setColor(uiColor);
-
-		super.draw();
 	}
 
 	
 	public void setLabelAndLayout(String label)
 	{
+		this.label = label;
 		layout = new GlyphLayout(font, label);
 		wrapText(label, font, VRect.width);
 		if(debug)
@@ -100,6 +92,7 @@ public class uiLabelPanel extends uiColorablePanel
 	
 	public void wrapText(String text, BitmapFont font, float maxWidth) 
 	{
+		linesList.clear();
 		font.setColor(Color.WHITE);
 	    StringBuilder currentLine = new StringBuilder();
 	    String[] words = text.split(" ");
@@ -145,7 +138,10 @@ public class uiLabelPanel extends uiColorablePanel
 	
 	public void setLabel(String l)
 	{
-		label = l;
+		if(!l.equals(label))
+		{
+			setLabelAndLayout(l);
+		}
 	}
 	public GlyphLayout getLayout()
 	{
@@ -184,6 +180,8 @@ public class uiLabelPanel extends uiColorablePanel
 			Color tempColor = Color.valueOf(d.textColor);
 			e.setTextColor(tempColor);
 		}
+		e.setColored(d.colored);
+		e.setBordered(d.bordered);
 		configureSubs(def);
 	}
 }

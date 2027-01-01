@@ -6,6 +6,13 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 
+import com.mygdx.SimpleUIPack.ActionRegistry;
+import com.mygdx.SimpleUIPack.InputProcessorBase;
+import com.mygdx.SimpleUIPack.ScreenBase;
+import com.mygdx.SimpleUIPack.ScreenBuilder;
+import com.mygdx.SimpleUIPack.Screens;
+import com.mygdx.SimpleUIPack.ShapeRendererExt;
+
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
@@ -17,10 +24,10 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.PixmapIO;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.PolygonSpriteBatch;
-import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.InputProcessor;
 
 /*
+ * Screens are laid out in assets/ui/*.json; their buttons trigger actions in ActionRegistry.
+ *
  * expand and maybe add an extension similar to shaperenderext but for batch.
  * expand the input processors to contain isActive or something, to toggle which is active.
  * 
@@ -29,6 +36,9 @@ import com.badlogic.gdx.InputProcessor;
  */
 public class MainApp extends Game
 {
+	public static final int rwidth = 1920, rheight = 1080;
+	public boolean debug = false, debugDraw = false, mouseDebug = false;
+
 	public PolygonSpriteBatch batch, overlayBatch;
 	public ShapeRendererExt shape;
 	
@@ -37,7 +47,6 @@ public class MainApp extends Game
 	public BitmapFont titleFont, font;
 	public ScreenMainMenu startScreen;
 	public ScreenGame gScreen;
-	public ScreenTest tScreen;
 	public ScreenWorldGeneration wgScreen;
 	public ScreenWorldLoad wlScreen;
 	public ScreenSettings sScreen;
@@ -46,8 +55,9 @@ public class MainApp extends Game
 	public ArrayList<ScreenBase> screens = new ArrayList<ScreenBase>();
 	public ArrayList<String> worldNames = new ArrayList<String>();
 	
-	public InputMultiplexer multiplexer = new InputMultiplexer();
-	public InputProcessor MIP, GIP, WGIP, TIP, WLIP, SIP, SCIP;
+	private ActionRegistry actions;
+	private final ArrayList<ScreenBase> history = new ArrayList<ScreenBase>();
+	private final ArrayList<InputProcessorBase> inputs = new ArrayList<InputProcessorBase>();
 	
 	public File SaveDir = new File(System.getProperty("user.home")+"\\Saved Games\\SpaceFort\\");
 	public boolean init = (SaveDir.exists()) ? true : false;
@@ -103,39 +113,31 @@ public class MainApp extends Game
 		titleFont = new BitmapFont(Gdx.files.internal("BlueTitle2.fnt"), false);
 		font = new BitmapFont(Gdx.files.internal("TimesNewRoman_Symbols.fnt"),false);
 		
+		actions = new ActionRegistry(this);
+		
 		//SCREENS!!!
-		startScreen = new ScreenMainMenu(this);
-		gScreen = new ScreenGame(this);
-		wgScreen = new ScreenWorldGeneration(this);
-		wlScreen = new ScreenWorldLoad(this);
-		sScreen = new ScreenSettings(this);
-		eScreen = new ScreenEditor(this);
+		startScreen = addScreen("ui/main_menu.json", ScreenMainMenu.class);
+		wgScreen = addScreen("ui/world_generation.json", ScreenWorldGeneration.class);
+		wlScreen = addScreen("ui/world_load.json", ScreenWorldLoad.class);
+		gScreen = addScreen("ui/game.json", ScreenGame.class);
+		sScreen = addScreen("ui/settings.json", ScreenSettings.class);
+		eScreen = addScreen("ui/editor.json", ScreenEditor.class);
 		
-		screens.add(startScreen);
-		screens.add(wgScreen);
-		screens.add(wlScreen);
-		screens.add(gScreen);
-		screens.add(sScreen);
-		screens.add(eScreen);
-
-		//Input Processors
-		MIP = new InputProcessorMenu(startScreen);
-		GIP = new InputProcessorGame(gScreen);
-		WGIP = new InputProcessorWorldGeneration(wgScreen);
-		WLIP = new InputProcessorWorldLoad(wlScreen);
-		SIP = new InputProcessorSettings(sScreen);
-		SCIP = new InputProcessorEditor(eScreen);
-		
-		multiplexer.addProcessor(MIP);
-		multiplexer.addProcessor(WGIP);
-		multiplexer.addProcessor(WLIP);
-		multiplexer.addProcessor(GIP);
-		multiplexer.addProcessor(SIP);
-		multiplexer.addProcessor(SCIP);
-		
-		Gdx.input.setInputProcessor(multiplexer);
-		
-		changeScreen(0);
+		changeScreen("MainMenu");
+	}
+	
+	private <T extends ScreenBase> T addScreen(String layout, Class<T> type)
+	{
+		ArrayList<Object> appData = new ArrayList<Object>();
+		appData.add(this);
+		appData.add(null); // camera, filled in by the screen
+		appData.add(null); // screen info, filled in by the builder
+		T screen = (T) ScreenBuilder.buildScreen(layout, appData);
+		screens.add(screen);
+		inputs.add(screen instanceof ScreenGame
+				? new InputProcessorGame((ScreenGame) screen)
+				: new InputProcessorBase(screen));
+		return screen;
 	}
 	
 	@Override
@@ -148,38 +150,67 @@ public class MainApp extends Game
         //Render the current Screen
         super.render();
 	}
-	public void changeScreen(int s)
+	public void changeScreen(String name)
 	{
-		//Start - 0, Generation - 1, Load - 2, Game - 3, Settings - 4, Editor - 5;
-		//Test - 6;
-		@SuppressWarnings("unused")
-		Screen pastScreen = getScreen();
-		if(pastScreen!=null)
+		ScreenBase next = null;
+		for(ScreenBase s : screens)
 		{
-			((ScreenBase)pastScreen).reset();
+			if(s.info == Screens.fromName(name))
+			{
+				next = s;
+			}
 		}
-		setScreen(screens.get(s));
-		
-		if(s==0)
+		if(next == null)
 		{
+			throw new IllegalArgumentException("No such screen: " + name);
+		}
+		if(getScreen() != null)
+		{
+			history.add(getActiveScreen());
+		}
+		show(next);
+	}
+	
+	public void goBackAScreen()
+	{
+		if(!history.isEmpty())
+		{
+			show(history.remove(history.size()-1));
+		}
+	}
+	
+	private void show(ScreenBase next)
+	{
+		ScreenBase past = getActiveScreen();
+		if(past != null)
+		{
+			inputs.get(screens.indexOf(past)).setActive(false);
+			past.reset();
+		}
+		if(next == startScreen)
+		{
+			history.clear();
 			worldNames.clear();
 			for(String s1 : WorldsDir.list())
 			{
 				worldNames.add(s1);
 			}
 		}
-		
-		for(InputProcessor p : multiplexer.getProcessors())
-		{
-			if(screens.get(s)==((InputProcessorBase)p).getScreen())
-			{
-				((InputProcessorBase)p).setActive(true);
-			}
-			else
-			{
-				((InputProcessorBase)p).setActive(false);
-			}
-		}
+		setScreen(next);
+		InputProcessorBase input = inputs.get(screens.indexOf(next));
+		input.setActive(true);
+		Gdx.input.setInputProcessor(input);
+	}
+	
+	public ScreenBase getActiveScreen()
+	{
+		return (ScreenBase) getScreen();
+	}
+	
+	/** Runs after the current input event, so a screen never changes in the middle of a click. */
+	public void triggerAction(final String id)
+	{
+		Gdx.app.postRunnable(() -> actions.triggerAction(id));
 	}
 	
 	public BitmapFont getTitleFont() 
@@ -420,11 +451,8 @@ public class MainApp extends Game
 		batch.dispose();
 		titleFont.dispose();
 		font.dispose();
-	}
-
-	public void changeScreen(String string) {
-		// TODO Auto-generated method stub
-		
+		overlayBatch.dispose();
+		shape.dispose();
 	}
 
 

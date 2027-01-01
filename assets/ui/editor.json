@@ -1,0 +1,12 @@
+{
+  "screen": "Editor",
+  "ui": {
+    "type": "uiPanel",
+    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+    "subs": [
+      { "type": "uiButton", "label": "Back", "action": "openMainMenu", "bordered": true, "VRect": { "xs": "928", "ys": "48", "ws": "64", "hs": "24" } },
+      { "type": "uiButton", "label": "Export", "action": "exportShip", "bordered": true, "VRect": { "xs": "928", "ys": "80", "ws": "64", "hs": "24" } },
+      { "type": "uiDrawPanel", "id": "canvas", "VRect": { "xs": "831", "ys": "411", "ws": "258", "hs": "258" } }
+    ]
+  }
+}

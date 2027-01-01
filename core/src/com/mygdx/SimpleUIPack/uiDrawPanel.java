@@ -8,8 +8,9 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
-import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+
 import com.mygdx.game.MainApp;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 
 public class uiDrawPanel extends uiPanel
 {
@@ -18,6 +19,11 @@ public class uiDrawPanel extends uiPanel
 	private uiSlider zoomSlider, xSlider, ySlider;
 	private boolean drawable = true;
 	private float px, py;
+	
+	public uiDrawPanel(Rectangle r, ArrayList<Object> data)
+	{
+		this(r.x, r.y, data);
+	}
 	
 	public uiDrawPanel(float x, float y, ArrayList<Object> data)
 	{
@@ -28,9 +34,9 @@ public class uiDrawPanel extends uiPanel
 		px = x;
 		py = y;
 		pmh.newUIPixmap(x, y);
-		zoomSlider = new uiSlider(x-136,y,1,4,data);
-		xSlider = new uiSlider(x+128,y-136,0,128,data);
-		ySlider = new uiSlider(x+160,y,0,128,data);
+		zoomSlider = new uiSlider(x-40,y,1,4,data);
+		xSlider = new uiSlider(x+97,y-40,0,128,data);
+		ySlider = new uiSlider(x+282,y,0,128,data);
 		
 		zoomSlider.startMin();
 		ySlider.startMin();
@@ -38,9 +44,12 @@ public class uiDrawPanel extends uiPanel
 		xSlider.horizontal();
 		xSlider.startMin();
 		
-		this.add(xSlider);
-		this.add(ySlider);
-		this.add(zoomSlider);
+		subs.add(xSlider);
+		xSlider.setParent(this);
+		subs.add(ySlider);
+		ySlider.setParent(this);
+		subs.add(zoomSlider);
+		zoomSlider.setParent(this);
 	}
 	
 	public void redraw()
@@ -83,6 +92,38 @@ public class uiDrawPanel extends uiPanel
 		g.batch.begin();
 			pmh.draw(g.batch);
 		g.batch.end();
+	}
+	
+	// The sliders are already in screen coordinates; clicks on the canvas paint.
+	@Override
+	public boolean uiClickCheck(float x, float y, InputProcessorBase ip, int button)
+	{
+		for(uiBase b : subs)
+		{
+			if(b.uiClickCheck(x, y, ip, button))
+			{
+				return true;
+			}
+		}
+		if(button==com.badlogic.gdx.Input.Buttons.LEFT && drawable && VRect.contains(x, y))
+		{
+			setClicked(true, (int) x, (int) y);
+			if(!ip.clickedContains(this))
+			{
+				ip.addClickedElement(this);
+			}
+			return true;
+		}
+		return false;
+	}
+	
+	@Override
+	public void translate(float dx, float dy)
+	{
+		super.translate(dx, dy);
+		px += dx;
+		py += dy;
+		pmh.setXY(px, py);
 	}
 	
 	@Override

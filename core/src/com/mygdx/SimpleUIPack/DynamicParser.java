@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Rectangle;
 import net.objecthunter.exp4j.Expression;
 import net.objecthunter.exp4j.ExpressionBuilder;
 
+
 public class DynamicParser
 {
 	public float parseString(String expr, float ownW, float ownH, float parentW, float parentH) 
