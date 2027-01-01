@@ -14,8 +14,8 @@ import com.badlogic.gdx.graphics.glutils.FrameBuffer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
-import com.mygdx.game.MainApp;
 
+import com.mygdx.game.MainApp;
 /*
  * work on pip, screens should beable to display screens, and if zoomable transition to said PiP screen.
  * 
@@ -88,9 +88,9 @@ public class ScreenBase implements Screen
 		}
 		if(!paused)
 		{
-			drawElements();
-
 			camera.update();
+			g.batch.setProjectionMatrix(camera.combined);
+			drawElements();
 		}
 	}
 
@@ -290,6 +290,21 @@ public class ScreenBase implements Screen
 				((uiAnimatedBackground)b).setCurrentFrame(0);
 			}
 			b.setClicked(false);
+			resetFields(b);
+		}
+	}
+
+	private void resetFields(uiBase b)
+	{
+		b.setHovering(false);
+		if(b.type==ui.TextField)
+		{
+			b.setClicked(false);
+			((uiTextField)b).reset();
+		}
+		for(uiBase sub : b.subs)
+		{
+			resetFields(sub);
 		}
 	}
 	
@@ -425,10 +440,49 @@ public class ScreenBase implements Screen
 		}
 		return zoomAmount;
 	}
-
-	protected void onBuilt() {
-		// TODO Auto-generated method stub
-		
-	}
 	
+
+	/** Called once the screen's layout has been loaded. */
+	protected void onBuilt()
+	{
+	}
+
+	/** Returns the element with this "id" in the layout file. */
+	public <T extends uiBase> T find(String id)
+	{
+		T found = find(elements, id);
+		if(found==null)
+		{
+			throw new IllegalStateException("No element with id '"+id+"' on screen "+info.type);
+		}
+		return found;
+	}
+
+	@SuppressWarnings("unchecked")
+	private <T extends uiBase> T find(Iterable<uiBase> list, String id)
+	{
+		for(uiBase b : list)
+		{
+			if(id.equals(b.id))
+			{
+				return (T) b;
+			}
+			T found = find(b.subs, id);
+			if(found==null && b instanceof uiTabbedPanel)
+			{
+				for(ArrayList<uiBase> tab : ((uiTabbedPanel)b).getSubsubs().values())
+				{
+					if(found==null)
+					{
+						found = find(tab, id);
+					}
+				}
+			}
+			if(found!=null)
+			{
+				return found;
+			}
+		}
+		return null;
+	}
 }

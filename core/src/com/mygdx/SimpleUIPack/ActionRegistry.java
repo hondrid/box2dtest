@@ -5,8 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
-import com.mygdx.game.MainApp;
 
+import com.mygdx.game.MainApp;
 
 public class ActionRegistry
 {
@@ -21,56 +21,18 @@ public class ActionRegistry
 
 	private void registerActions()
 	{
-		registerAction("exitApp",Gdx.app::exit);
-		registerAction("openLifeTree", args -> 
-		{
-			MA.changeScreen("LifeTree");
-		});
-		registerAction("openSettings", args ->
-		{
-			MA.changeScreen("SettingsPage");
-		});
-		
-		registerAction("openBook",args -> 
-			{
-				ScreenBase current = (ScreenBase) MA.getScreen();
-				if(current.info==Screens.fromName("StartScreen"))
-				{
-					uiAnimatedBackground bg = (uiAnimatedBackground) current.elements.get(0);
-					bg.play();
-					com.badlogic.gdx.utils.Timer.schedule(new com.badlogic.gdx.utils.Timer.Task() 
-					{
-				        @Override
-				        public void run() 
-				        {
-				            if (bg.finished) 
-				            {
-				                MA.changeScreen("IntroPage");
-				                cancel(); // stop the timer
-				            }
-				        }
-				    }, 0, 0.05f);
-				}
-				else
-				{
-					MA.changeScreen("IntroPage");
-				}
-			});
-		
-		registerAction("gotoPage", args -> {
-		    int pageNum = ((Number) args.get("page")).intValue();
-		    gotoPage(pageNum);
-		});
-		
-		registerAction("goBack", args -> {
-			MA.goBackAScreen();
-		});
-		
-	}
-
-	private void gotoPage(int pn)
-	{
-		
+		registerAction("exitApp", () -> Gdx.app.exit());
+		registerAction("openMainMenu", () -> MA.changeScreen("MainMenu"));
+		registerAction("openSettings", () -> MA.changeScreen("Settings"));
+		registerAction("openEditor", () -> MA.changeScreen("Editor"));
+		registerAction("openWorldGeneration", () -> MA.changeScreen("WorldGeneration"));
+		registerAction("startGame", () -> MA.changeScreen(MA.getWorldsExist() ? "WorldLoad" : "WorldGeneration"));
+		registerAction("createWorld", () -> MA.wgScreen.createWorld());
+		registerAction("loadWorld", () -> MA.wlScreen.loadSelected());
+		registerAction("resumeGame", () -> MA.gScreen.resumeGame());
+		registerAction("saveAndMenu", () -> MA.gScreen.saveAndQuitToMenu());
+		registerAction("saveAndExit", () -> MA.gScreen.saveAndExit());
+		registerAction("goBack", () -> MA.goBackAScreen());
 	}
 
 	public void registerAction(String name, Runnable r)

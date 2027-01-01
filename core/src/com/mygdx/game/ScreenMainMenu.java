@@ -27,7 +27,11 @@ public class ScreenMainMenu extends ScreenBase
 		title2 = new GlyphLayout(f, "Fortress");
 	}
 	
-
+	@Override
+	protected void onBuilt()
+	{
+		startB = find("start");
+	}
 
 	@Override
 	public void render(float delta) 

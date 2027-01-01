@@ -23,6 +23,12 @@ public class ScreenWorldLoad extends ScreenBase
 		g = (MainApp) getMainApp();
 	}
 	
+	@Override
+	protected void onBuilt()
+	{
+		worldsSelect = find("worlds");
+		selected = find("selected");
+	}
 
 	public void loadSelected()
 	{

@@ -8,14 +8,20 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Json;
-import com.mygdx.SimpleUIPack.JSONDefinitions.ScreenDefinition;
+
 import com.mygdx.game.MainApp;
+import com.mygdx.SimpleUIPack.JSONDefinitions.ScreenDefinition;
 
 public class ScreenBuilder
 {
 	private static DynamicParser DP = new DynamicParser();
 	private static int ScreenCount = 0;
 	public static ScreenBase buildScreen(String screenPath, ArrayList<Object> appData) 
+	{
+		return buildScreen(screenPath, appData, ScreenBase.class);
+	}
+
+	public static <T extends ScreenBase> T buildScreen(String screenPath, ArrayList<Object> appData, Class<T> screenClass) 
 	{
         Json json = new Json();
         FileHandle file = Gdx.files.internal(screenPath);
@@ -41,7 +47,7 @@ public class ScreenBuilder
         json.addClassTag("uiPictureViewer",JSONDefinitions.uiPictureViewerDef.class);
         
         ScreenDefinition def = json.fromJson(ScreenDefinition.class, file);
-        Screens type = Screens.register(ScreenCount, def.screen, ScreenBase.class);
+        Screens type = Screens.register(ScreenCount, def.screen, screenClass);
         ScreenCount++;
         
 		appData.set(2,type);
@@ -101,7 +107,8 @@ public class ScreenBuilder
         {
         	System.out.println(element+" initialized.");
         }
-		return element;
+		element.onBuilt();
+		return screenClass.cast(element);
 	}
 	   
 	private static ScreenBase createFromEnum(Screens sc, ScreenDefinition def, ArrayList<Object> appData) 
@@ -113,10 +120,7 @@ public class ScreenBuilder
 			obj.info = sc;
 			return obj;
 		} catch (Exception e) {
-			
-			e.printStackTrace();
-			System.err.println("Failed to create UI type: " + sc + " (" + sc.screenClass.getSimpleName() + ")");
-			return new ScreenBase(appData);
+			throw new IllegalStateException("Failed to create screen: " + sc.type, e);
 		}
 	}
 }

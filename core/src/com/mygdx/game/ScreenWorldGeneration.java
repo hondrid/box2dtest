@@ -18,6 +18,11 @@ public class ScreenWorldGeneration extends ScreenBase
 		g = (MainApp) getMainApp();
 	}
 	
+	@Override
+	protected void onBuilt()
+	{
+		worldNameField = find("worldName");
+	}
 
 	public void createWorld()
 	{

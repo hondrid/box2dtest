@@ -19,7 +19,13 @@ public class ScreenEditor extends ScreenBase
 	{
 		super(data);
 	}
-
+	
+	@Override
+	protected void onBuilt()
+	{
+		drawPanel = find("canvas");
+	}
+	
 	@Override
 	public void show() 
 	{

@@ -7,6 +7,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.Input.Keys;
 
+import com.mygdx.SimpleUIPack.*;
 
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -86,40 +87,33 @@ public class InputProcessorBase extends InputAdapter
 	{
 		if(active)
 		{
+			if(Character.isISOControl(c) && c!='\b')
+			{
+				return false;
+			}
 			for(uiBase b : clickedElements)
 			{
 				if(b.type==ui.TextField)
 				{
 					if(b.clicked)
 					{
-						typedText = ((uiTextField)b).getLabel();
-						if(c!='')
+						uiTextField field = (uiTextField)b;
+						typedText = field.isSet() ? field.getLabel() : "";
+						if(c!='\b')
 						{	
-							typedText += c;
-							((uiTextField)b).setLabel(typedText);
-							return true;
+							field.setLabel(typedText + c);
 						}
-						else
+						else if(typedText.length()>=1)
 						{
-							if(typedText.length()>=1)
-							{
-								String newLabelText = typedText.substring(0, typedText.length()-1);
-								((uiTextField)b).setLabel(newLabelText);
-								typedText = newLabelText;
-								return true;
-							}
-							else
-							{
-								((uiTextField)b).setLabel("");
-								return true;
-							}
+							field.setLabel(typedText.substring(0, typedText.length()-1));
 						}
+						return true;
 					}
 				}
 				else if(b.type==ui.NumberField)
 				{
 					typedText = ((uiNumberField)b).getLabel();
-					if(c=='')
+					if(c=='\b')
 					{
 						if(typedText.length()>=1)
 						{
@@ -192,21 +186,25 @@ public class InputProcessorBase extends InputAdapter
 		return r;
 	}
 
-	//needs redo to fix textfields.
+	// Text fields stay clicked (focused) until a click lands somewhere else.
 	@Override
 	public boolean touchUp(int screenX, int screenY, int pointer, int button) 
 	{
-		for(uiBase b : clickedElements)
+		boolean released = false;
+		for(uiBase b : new ArrayList<uiBase>(clickedElements))
 		{
-			elementsUnclicked.add(b);
-			b.setClicked(false);
+			if(b.type!=ui.TextField && b.type!=ui.NumberField)
+			{
+				b.setClicked(false);
+				clickedElements.remove(b);
+				released = true;
+			}
+			else if(!b.clicked)
+			{
+				clickedElements.remove(b);
+			}
 		}
-		//System.out.println("UNCLICKED: "+elementsUnclicked);
-		for(uiBase b : elementsUnclicked)
-		{
-			clickedElements.remove(b);
-		}
-		return elementsUnclicked.size()==0 ? true : false;
+		return released;
 	}
 
 	@Override
@@ -216,10 +214,11 @@ public class InputProcessorBase extends InputAdapter
 		if(active)
 		{
 			//System.out.println("DRAG CHECK");
+			Vector3 pos = screen.getCamera().unproject(new Vector3(x,y,0));
 			y = resoHeight-y;
 			for(uiBase b : screen.getElements()) 
 			{
-				r = inboundsD(b,x,y,pointer);
+				r |= inboundsD(b,(int)pos.x,(int)pos.y,pointer);
 			}
 			moveDirection.x = (camPos.x - x)/2;
 			moveDirection.y = (camPos.y - y)/2;
@@ -308,65 +307,35 @@ public class InputProcessorBase extends InputAdapter
 		return hit;
 	}
 	
-	public boolean inboundsD(uiBase b, int x, int y, int c)
+	public boolean inboundsD(uiBase b, int x, int y, int pointer)
 	{
-		boolean r = false;
-		if(c==Buttons.LEFT)
+		if(!Gdx.input.isButtonPressed(Buttons.LEFT))
 		{
-			//System.out.println(b+" draggable? "+b.draggable+" subs? "+b.hasSubs());
-			if(b.hasSubs())	
-			{
-				for(uiBase sb : b.subs)
-				{
-					//System.out.println("\t"+sb+" draggable? "+sb.draggable+" subs? "+sb.hasSubs());
-					if(sb.draggable)
-					{
-						if(sb.type==ui.Slider||sb.type==ui.Slider2D)
-						{
-							r = ((uiSlider)sb).uiClickCheck(x, y, this, c);
-						}
-					}
-				}
-			}
-			if(b.type==ui.TabbedPanel)
-			{
-				uiTabbedPanel tb = (uiTabbedPanel)b;
-				if(tb.getDrawnSubs().size()!=0)
-				{
-					for(uiBase ssb : tb.getDrawnSubs())
-					{
-						System.out.println("\t"+ssb+" draggable? "+ssb.draggable+" subs? "+ssb.hasSubs());
-						if(ssb.draggable)
-						{
-							if(ssb.type==ui.Slider||ssb.type==ui.Slider2D)
-							{
-								r = ((uiSlider)ssb).uiClickCheck(x, y, this, c);
-							}
-						}
-						if(ssb.hasSubs())
-						{
-							for(uiBase sssb : ssb.subs)
-							{
-								System.out.println("\t"+sssb+" draggable? "+sssb.draggable+" subs? "+sssb.hasSubs());
-								if(sssb.draggable)
-								{
-									if(sssb.type==ui.Slider||sssb.type==ui.Slider2D)
-									{
-										r = ((uiSlider)sssb).uiClickCheck(x, y, this, c);
-									}
-								}
-							}
-						}
-					}
-				}
-			}
+			return false;
 		}
-		else
+		if(b.type==ui.Slider||b.type==ui.Slider2D||b.type==ui.SnapSlider)
 		{
-			r = true;
+			return b.draggable && b.uiClickCheck(x, y, this, Buttons.LEFT);
+		}
+		if(b.type==ui.DrawPanel)
+		{
+			return b.uiClickCheck(x, y, this, Buttons.LEFT);
+		}
+		boolean r = false;
+		for(uiBase sub : b.subs)
+		{
+			r |= inboundsD(sub, x, y, pointer);
+		}
+		if(b.type==ui.TabbedPanel)
+		{
+			for(uiBase sub : ((uiTabbedPanel)b).getDrawnSubs())
+			{
+				r |= inboundsD(sub, x, y, pointer);
+			}
 		}
 		return r;
 	}
+	
 	@Override
 	public boolean scrolled(float amountX, float amountY) 
 	{
@@ -400,10 +369,11 @@ public class InputProcessorBase extends InputAdapter
 		active = a;
 		if(!a)
 		{
-			for(uiBase b : screen.getElements())
+			for(uiBase b : clickedElements)
 			{
 				b.setClicked(false);
 			}
+			clickedElements.clear();
 		}
 	}
 	

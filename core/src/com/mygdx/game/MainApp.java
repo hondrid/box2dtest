@@ -132,7 +132,7 @@ public class MainApp extends Game
 		appData.add(this);
 		appData.add(null); // camera, filled in by the screen
 		appData.add(null); // screen info, filled in by the builder
-		T screen = (T) ScreenBuilder.buildScreen(layout, appData);
+		T screen = ScreenBuilder.buildScreen(layout, appData, type);
 		screens.add(screen);
 		inputs.add(screen instanceof ScreenGame
 				? new InputProcessorGame((ScreenGame) screen)
