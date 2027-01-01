@@ -1,4 +1,4 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.util.ArrayList;
 import java.util.Map;

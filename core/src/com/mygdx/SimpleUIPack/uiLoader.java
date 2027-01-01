@@ -1,10 +1,10 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.utils.Json;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 
 public class uiLoader
 {

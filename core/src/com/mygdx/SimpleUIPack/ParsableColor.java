@@ -1,4 +1,4 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import com.badlogic.gdx.graphics.Color;
 

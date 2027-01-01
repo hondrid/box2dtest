@@ -1,4 +1,4 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.util.ArrayList;
 
@@ -10,10 +10,9 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.PolygonSprite;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
-
-import Main.ApothecaryGuide.MainApp;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiLabelPanelDef;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiLabelPanelDef;
+import com.mygdx.game.MainApp;
 
 public class uiLabelPanel extends uiColorablePanel
 {
@@ -30,7 +29,7 @@ public class uiLabelPanel extends uiColorablePanel
 		super(r, data);
 		this.type = ui.LabelPanel;
 		
-		font = getMainApp().getFont2();
+		font = getMainApp().getFont();
 	}
 	
 	

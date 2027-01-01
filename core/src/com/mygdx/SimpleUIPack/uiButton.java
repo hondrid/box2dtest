@@ -1,4 +1,4 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.util.ArrayList;
 
@@ -9,10 +9,10 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiButtonDef;
+import com.mygdx.game.MainApp;
 
-import Main.ApothecaryGuide.MainApp;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiButtonDef;
 public class uiButton extends uiBase
 {
 	public String label = "";

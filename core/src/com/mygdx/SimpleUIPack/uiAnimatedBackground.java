@@ -1,4 +1,4 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.util.ArrayList;
 
@@ -7,12 +7,10 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Animation.PlayMode;
 
-import Main.ApothecaryGuide.MainApp;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiAnimatedBackgroundDef;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
-
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiAnimatedBackgroundDef;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 
 public class uiAnimatedBackground extends uiBase
 {

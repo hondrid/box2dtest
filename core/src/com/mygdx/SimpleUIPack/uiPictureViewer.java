@@ -1,4 +1,4 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.util.ArrayList;
 
@@ -7,9 +7,8 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
-
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiPictureViewerDef;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiPictureViewerDef;
 
 public class uiPictureViewer extends uiPicture
 {

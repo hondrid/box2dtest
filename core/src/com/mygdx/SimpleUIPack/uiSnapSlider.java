@@ -1,8 +1,8 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.util.ArrayList;
 
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 
 public class uiSnapSlider extends uiSlider
 {

@@ -1,4 +1,4 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.util.ArrayList;
 
@@ -6,10 +6,9 @@ import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Rectangle;
-
-import Main.ApothecaryGuide.MainApp;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiColorPickerDef;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiColorPickerDef;
+import com.mygdx.game.MainApp;
 
 
 //sliders need fixing

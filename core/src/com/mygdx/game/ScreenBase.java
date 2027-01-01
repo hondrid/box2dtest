@@ -6,6 +6,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 
+import Main.ApothecaryGuide.SimpleUIPack.uiBase;
+
 public class ScreenBase implements Screen
 {
 	public ArrayList<uiBase> elements = new ArrayList<uiBase>();

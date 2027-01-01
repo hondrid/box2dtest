@@ -422,5 +422,10 @@ public class MainApp extends Game
 		font.dispose();
 	}
 
+	public void changeScreen(String string) {
+		// TODO Auto-generated method stub
+		
+	}
+
 
 }

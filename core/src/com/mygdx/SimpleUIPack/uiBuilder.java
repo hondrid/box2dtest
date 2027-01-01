@@ -1,12 +1,11 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Rectangle;
-
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.*;
+import com.mygdx.SimpleUIPack.JSONDefinitions.*;
 
 
 /*

@@ -1,4 +1,4 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
@@ -10,11 +10,10 @@ import com.badlogic.gdx.Input.Buttons;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
-
-import Main.ApothecaryGuide.MainApp;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiTabDef;
-import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiTabbedPanelDef;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiTabDef;
+import com.mygdx.SimpleUIPack.JSONDefinitions.uiTabbedPanelDef;
+import com.mygdx.game.MainApp;
 
 public class uiTabbedPanel extends uiPanel
 {

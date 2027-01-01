@@ -11,6 +11,9 @@ import com.badlogic.gdx.graphics.g2d.PolygonRegion;
 import com.badlogic.gdx.graphics.g2d.PolygonSprite;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.mygdx.SimpleUIPack.uiButton;
+import com.mygdx.SimpleUIPack.uiPanel;
+
 import java.util.ArrayList;
 
 public class ScreenMainMenu extends ScreenBase

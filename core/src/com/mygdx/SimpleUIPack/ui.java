@@ -1,6 +1,6 @@
-package Main.ApothecaryGuide.SimpleUIPack;
+package com.mygdx.SimpleUIPack;
 
-import Main.ApothecaryGuide.uiLifeTree;
+
 
 public enum ui
 {
@@ -24,8 +24,7 @@ public enum ui
 	Slider2D("uiSlider2D",15,uiSlider2D.class),
 	LinkButton("uiLink",16,uiLinkButton.class),
 	Picture("uiPicture",17,uiPicture.class),
-	PictureViewer("uiPictureViewer",18,uiPictureViewer.class),
-	LifeTree("uiLifeTree",19,uiLifeTree.class);
+	PictureViewer("uiPictureViewer",18,uiPictureViewer.class);
 
 	public final int num;
 	public final String name;
