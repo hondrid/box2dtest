@@ -51,6 +51,7 @@ public class MainApp extends Game
 	public ScreenWorldLoad wlScreen;
 	public ScreenSettings sScreen;
 	public ScreenEditor eScreen;
+	public ScreenDamageTest dScreen;
 	
 	public ArrayList<ScreenBase> screens = new ArrayList<ScreenBase>();
 	public ArrayList<String> worldNames = new ArrayList<String>();
@@ -122,6 +123,7 @@ public class MainApp extends Game
 		gScreen = addScreen("ui/game.json", ScreenGame.class);
 		sScreen = addScreen("ui/settings.json", ScreenSettings.class);
 		eScreen = addScreen("ui/editor.json", ScreenEditor.class);
+		dScreen = addScreen("ui/damage_test.json", ScreenDamageTest.class);
 		
 		changeScreen("MainMenu");
 	}
@@ -136,6 +138,8 @@ public class MainApp extends Game
 		screens.add(screen);
 		inputs.add(screen instanceof ScreenGame
 				? new InputProcessorGame((ScreenGame) screen)
+				: screen instanceof ScreenDamageTest
+				? new InputProcessorDamageTest((ScreenDamageTest) screen)
 				: new InputProcessorBase(screen));
 		return screen;
 	}

@@ -33,6 +33,8 @@ public class ActionRegistry
 		registerAction("saveAndMenu", () -> MA.gScreen.saveAndQuitToMenu());
 		registerAction("saveAndExit", () -> MA.gScreen.saveAndExit());
 		registerAction("goBack", () -> MA.goBackAScreen());
+		registerAction("openDamageTest", () -> MA.changeScreen("DamageTest"));
+		registerAction("resetDamageTest", () -> MA.dScreen.resetShip());
 	}
 
 	public void registerAction(String name, Runnable r)

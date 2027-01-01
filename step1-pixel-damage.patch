@@ -1,0 +1,650 @@
+diff --git a/assets/ui/damage_test.json b/assets/ui/damage_test.json
+new file mode 100644
+index 0000000..5c811f8
+--- /dev/null
++++ b/assets/ui/damage_test.json
+@@ -0,0 +1,11 @@
++{
++  "screen": "DamageTest",
++  "ui": {
++    "type": "uiPanel",
++    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
++    "subs": [
++      { "type": "uiButton", "label": "Back", "action": "openMainMenu", "bordered": true, "VRect": { "xs": "856", "ys": "48", "ws": "96", "hs": "32" } },
++      { "type": "uiButton", "label": "Reset", "action": "resetDamageTest", "bordered": true, "VRect": { "xs": "968", "ys": "48", "ws": "96", "hs": "32" } }
++    ]
++  }
++}
+diff --git a/assets/ui/main_menu.json b/assets/ui/main_menu.json
+index d45eb04..f51bf25 100644
+--- a/assets/ui/main_menu.json
++++ b/assets/ui/main_menu.json
+@@ -7,7 +7,8 @@
+       { "type": "uiButton", "label": "Start", "action": "startGame", "bordered": true, "id": "start", "VRect": { "xs": "896", "ys": "524", "ws": "128", "hs": "32" } },
+       { "type": "uiButton", "label": "Settings", "action": "openSettings", "bordered": true, "VRect": { "xs": "896", "ys": "492", "ws": "128", "hs": "32" } },
+       { "type": "uiButton", "label": "Exit!", "action": "exitApp", "bordered": true, "VRect": { "xs": "896", "ys": "460", "ws": "128", "hs": "32" } },
+-      { "type": "uiButton", "label": "Editor", "action": "openEditor", "bordered": true, "VRect": { "xs": "896", "ys": "428", "ws": "128", "hs": "32" } }
++      { "type": "uiButton", "label": "Editor", "action": "openEditor", "bordered": true, "VRect": { "xs": "896", "ys": "428", "ws": "128", "hs": "32" } },
++      { "type": "uiButton", "label": "Damage Test", "action": "openDamageTest", "bordered": true, "VRect": { "xs": "896", "ys": "396", "ws": "128", "hs": "32" } }
+     ]
+   }
+ }
+diff --git a/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java b/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
+index 4764687..4b8e642 100644
+--- a/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
++++ b/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
+@@ -33,6 +33,8 @@ public class ActionRegistry
+ 		registerAction("saveAndMenu", () -> MA.gScreen.saveAndQuitToMenu());
+ 		registerAction("saveAndExit", () -> MA.gScreen.saveAndExit());
+ 		registerAction("goBack", () -> MA.goBackAScreen());
++		registerAction("openDamageTest", () -> MA.changeScreen("DamageTest"));
++		registerAction("resetDamageTest", () -> MA.dScreen.resetShip());
+ 	}
+ 
+ 	public void registerAction(String name, Runnable r)
+diff --git a/core/src/com/mygdx/game/InputProcessorDamageTest.java b/core/src/com/mygdx/game/InputProcessorDamageTest.java
+new file mode 100644
+index 0000000..08a7285
+--- /dev/null
++++ b/core/src/com/mygdx/game/InputProcessorDamageTest.java
+@@ -0,0 +1,42 @@
++package com.mygdx.game;
++
++import com.badlogic.gdx.Input.Buttons;
++import com.badlogic.gdx.Input.Keys;
++import com.badlogic.gdx.math.Vector3;
++import com.mygdx.SimpleUIPack.InputProcessorBase;
++
++public class InputProcessorDamageTest extends InputProcessorBase
++{
++	// clicks below this height belong to the buttons
++	private static final float BUTTON_STRIP = 100f;
++	private final ScreenDamageTest screen;
++
++	public InputProcessorDamageTest(ScreenDamageTest screen)
++	{
++		super(screen);
++		this.screen = screen;
++	}
++
++	@Override
++	public boolean touchDown(int x, int y, int pointer, int button)
++	{
++		Vector3 pos = screen.getCamera().unproject(new Vector3(x, y, 0));
++		if(getActive() && button == Buttons.LEFT && pos.y > BUTTON_STRIP)
++		{
++			screen.fire(pos.x, pos.y);
++			return true;
++		}
++		return super.touchDown(x, y, pointer, button);
++	}
++
++	@Override
++	public boolean keyDown(int k)
++	{
++		if(getActive() && k == Keys.R)
++		{
++			screen.resetShip();
++			return true;
++		}
++		return super.keyDown(k);
++	}
++}
+diff --git a/core/src/com/mygdx/game/MainApp.java b/core/src/com/mygdx/game/MainApp.java
+index b657558..5c5ee75 100644
+--- a/core/src/com/mygdx/game/MainApp.java
++++ b/core/src/com/mygdx/game/MainApp.java
+@@ -51,6 +51,7 @@ public class MainApp extends Game
+ 	public ScreenWorldLoad wlScreen;
+ 	public ScreenSettings sScreen;
+ 	public ScreenEditor eScreen;
++	public ScreenDamageTest dScreen;
+ 	
+ 	public ArrayList<ScreenBase> screens = new ArrayList<ScreenBase>();
+ 	public ArrayList<String> worldNames = new ArrayList<String>();
+@@ -122,6 +123,7 @@ public class MainApp extends Game
+ 		gScreen = addScreen("ui/game.json", ScreenGame.class);
+ 		sScreen = addScreen("ui/settings.json", ScreenSettings.class);
+ 		eScreen = addScreen("ui/editor.json", ScreenEditor.class);
++		dScreen = addScreen("ui/damage_test.json", ScreenDamageTest.class);
+ 		
+ 		changeScreen("MainMenu");
+ 	}
+@@ -136,6 +138,8 @@ public class MainApp extends Game
+ 		screens.add(screen);
+ 		inputs.add(screen instanceof ScreenGame
+ 				? new InputProcessorGame((ScreenGame) screen)
++				: screen instanceof ScreenDamageTest
++				? new InputProcessorDamageTest((ScreenDamageTest) screen)
+ 				: new InputProcessorBase(screen));
+ 		return screen;
+ 	}
+diff --git a/core/src/com/mygdx/game/ScreenDamageTest.java b/core/src/com/mygdx/game/ScreenDamageTest.java
+new file mode 100644
+index 0000000..30c9c53
+--- /dev/null
++++ b/core/src/com/mygdx/game/ScreenDamageTest.java
+@@ -0,0 +1,138 @@
++package com.mygdx.game;
++
++import java.util.ArrayList;
++import java.util.List;
++
++import com.badlogic.gdx.Gdx;
++import com.badlogic.gdx.graphics.Color;
++import com.badlogic.gdx.graphics.g2d.BitmapFont;
++import com.badlogic.gdx.math.MathUtils;
++import com.badlogic.gdx.utils.ScreenUtils;
++import com.mygdx.SimpleUIPack.ScreenBase;
++import com.mygdx.game.body.Material;
++import com.mygdx.game.body.PixelBody;
++import com.mygdx.game.body.PixelBodyView;
++import com.mygdx.game.body.TestShips;
++
++/** Click to blast pixels off a ship and watch the loose pieces drift away. R resets. */
++public class ScreenDamageTest extends ScreenBase
++{
++	private static final float BLAST_RADIUS = 3f; // cells
++
++	private final MainApp g;
++	private final ArrayList<PixelBody> bodies = new ArrayList<PixelBody>();
++	private final ArrayList<PixelBodyView> views = new ArrayList<PixelBodyView>();
++	private PixelBody ship;
++
++	public ScreenDamageTest(ArrayList<Object> data)
++	{
++		super(data);
++		g = (MainApp) getMainApp();
++	}
++
++	public void resetShip()
++	{
++		for(PixelBodyView v : views) v.dispose();
++		views.clear();
++		bodies.clear();
++		ship = TestShips.fighter();
++		ship.place(MainApp.rwidth / 2f, MainApp.rheight / 2f);
++		add(ship);
++	}
++
++	private void add(PixelBody b)
++	{
++		bodies.add(b);
++		views.add(new PixelBodyView(b));
++	}
++
++	public void fire(float x, float y)
++	{
++		for(int i = bodies.size() - 1; i >= 0; i--)
++		{
++			PixelBody b = bodies.get(i);
++			if(b.erase(x, y, BLAST_RADIUS) == 0)
++			{
++				continue;
++			}
++			List<PixelBody> pieces = b.split();
++			if(pieces.size() == 1 && pieces.get(0) == b)
++			{
++				continue;
++			}
++			bodies.remove(i);
++			views.remove(i).dispose();
++
++			// the piece with the most reactor is still the ship; the rest gets thrown clear
++			PixelBody core = null;
++			if(b == ship)
++			{
++				for(PixelBody p : pieces)
++				{
++					if(core == null || score(p) > score(core)) core = p;
++				}
++				ship = core;
++			}
++			for(PixelBody p : pieces)
++			{
++				if(p != core)
++				{
++					float dx = p.x - x, dy = p.y - y;
++					float length = Math.max(1f, (float) Math.sqrt(dx * dx + dy * dy));
++					p.vx += dx / length * 40f;
++					p.vy += dy / length * 40f;
++					p.spin += MathUtils.random(-0.6f, 0.6f);
++				}
++				add(p);
++			}
++		}
++	}
++
++	private static int score(PixelBody p)
++	{
++		return p.count(Material.REACTOR) * 10000 + p.size();
++	}
++
++	public PixelBody getShip()            { return ship; }
++	public List<PixelBody> getBodies()    { return bodies; }
++
++	@Override
++	public void render(float delta)
++	{
++		if(first)
++		{
++			resetShip();
++		}
++		ScreenUtils.clear(0, 0, 0, 1);
++		g.batch.setProjectionMatrix(getCamera().combined);
++		g.batch.begin();
++		for(int i = 0; i < bodies.size(); i++)
++		{
++			bodies.get(i).update(Math.min(Gdx.graphics.getDeltaTime(), 0.05f));
++			views.get(i).draw(g.batch);
++		}
++		drawStatus();
++		g.batch.end();
++		super.render(delta);
++	}
++
++	private void drawStatus()
++	{
++		BitmapFont font = g.getFont();
++		font.setColor(Color.WHITE);
++		float y = getRHeight() - 30;
++		font.draw(g.batch, "Click to fire. R resets.", 30, y);
++		font.draw(g.batch, "Pieces: " + bodies.size(), 30, y -= 30);
++		if(ship == null)
++		{
++			return;
++		}
++		for(Material m : new Material[] { Material.REACTOR, Material.ENGINE, Material.WEAPON, Material.LIFE_SUPPORT })
++		{
++			int working = ship.workingParts(m);
++			font.setColor(working > 0 ? Color.WHITE : Color.RED);
++			font.draw(g.batch, m.name().replace('_', ' ') + ": " + (working > 0 ? working + " working" : "OFFLINE"), 30, y -= 30);
++		}
++		font.setColor(Color.WHITE);
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/Material.java b/core/src/com/mygdx/game/body/Material.java
+new file mode 100644
+index 0000000..c0f1ffa
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/Material.java
+@@ -0,0 +1,30 @@
++package com.mygdx.game.body;
++
++/** What a pixel is made of. The color is only how it gets drawn. */
++public enum Material
++{
++	// minPart is how many touching pixels a part needs to work (0 = not a part)
++	EMPTY(0x00000000, 0),
++	HULL(0x8c949eff, 0),
++	REACTOR(0xffb020ff, 24),
++	ENGINE(0x3c8cffff, 20),
++	WEAPON(0xe0413cff, 12),
++	LIFE_SUPPORT(0x46c86eff, 16);
++
++	// values() copies the array on every call, so keep one
++	private static final Material[] ALL = values();
++
++	public final int rgba;
++	public final int minPart;
++
++	Material(int rgba, int minPart)
++	{
++		this.rgba = rgba;
++		this.minPart = minPart;
++	}
++
++	public static Material of(byte id)
++	{
++		return ALL[id];
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/PixelBody.java b/core/src/com/mygdx/game/body/PixelBody.java
+new file mode 100644
+index 0000000..8917ddb
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/PixelBody.java
+@@ -0,0 +1,237 @@
++package com.mygdx.game.body;
++
++import java.util.ArrayList;
++import java.util.List;
++
++/**
++ * Anything built out of pixels: a ship, a piece of debris, later a station or an asteroid.
++ * Cell (0,0) is the bottom left. This class has no graphics in it; PixelBodyView draws it.
++ */
++public class PixelBody
++{
++	/** World units along one side of a cell. */
++	public static final float CELL = 8f;
++
++	public final int width, height;
++	private final byte[] cells;
++
++	/** World position of the center of mass. */
++	public float x, y;
++	public float vx, vy;
++	/** Radians, counter clockwise. */
++	public float angle, spin;
++
++	// center of mass, in cells
++	private float comX, comY;
++	private int size;
++	private int version;
++
++	public PixelBody(int width, int height)
++	{
++		this.width = width;
++		this.height = height;
++		cells = new byte[width * height];
++	}
++
++	public Material get(int cx, int cy)
++	{
++		if(cx < 0 || cy < 0 || cx >= width || cy >= height)
++		{
++			return Material.EMPTY;
++		}
++		return Material.of(cells[cy * width + cx]);
++	}
++
++	/** For building a body. Call recenter() when done. */
++	public void set(int cx, int cy, Material m)
++	{
++		if(cx < 0 || cy < 0 || cx >= width || cy >= height)
++		{
++			return;
++		}
++		int i = cy * width + cx;
++		if(cells[i] == 0 && m != Material.EMPTY) size++;
++		if(cells[i] != 0 && m == Material.EMPTY) size--;
++		cells[i] = (byte) m.ordinal();
++		version++;
++	}
++
++	public int size()            { return size; }
++	/** Goes up whenever a pixel changes. */
++	public int version()         { return version; }
++	public float centerX()       { return comX; }
++	public float centerY()       { return comY; }
++
++	/** Moves the center of mass to match the pixels, without moving the pixels on screen. */
++	public void recenter()
++	{
++		if(size == 0)
++		{
++			return;
++		}
++		float sx = 0, sy = 0;
++		for(int i = 0; i < cells.length; i++)
++		{
++			if(cells[i] != 0)
++			{
++				sx += i % width + 0.5f;
++				sy += i / width + 0.5f;
++			}
++		}
++		float newX = sx / size, newY = sy / size;
++		float dx = (newX - comX) * CELL, dy = (newY - comY) * CELL;
++		float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
++		x += dx * cos - dy * sin;
++		y += dx * sin + dy * cos;
++		comX = newX;
++		comY = newY;
++	}
++
++	/** Puts the body's current center of mass at a world position. */
++	public void place(float worldX, float worldY)
++	{
++		recenter();
++		x = worldX;
++		y = worldY;
++	}
++
++	public void update(float delta)
++	{
++		x += vx * delta;
++		y += vy * delta;
++		angle += spin * delta;
++	}
++
++	/** Erases a circle around a world position. Returns how many pixels were destroyed. */
++	public int erase(float worldX, float worldY, float radiusCells)
++	{
++		// turn the hit into this body's own cell coordinates
++		float dx = worldX - x, dy = worldY - y;
++		float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
++		float hx = (dx * cos + dy * sin) / CELL + comX;
++		float hy = (-dx * sin + dy * cos) / CELL + comY;
++
++		int before = size;
++		for(int cy = (int) Math.floor(hy - radiusCells); cy <= hy + radiusCells; cy++)
++		{
++			for(int cx = (int) Math.floor(hx - radiusCells); cx <= hx + radiusCells; cx++)
++			{
++				float ox = cx + 0.5f - hx, oy = cy + 0.5f - hy;
++				if(ox * ox + oy * oy <= radiusCells * radiusCells && get(cx, cy) != Material.EMPTY)
++				{
++					set(cx, cy, Material.EMPTY);
++				}
++			}
++		}
++		return before - size;
++	}
++
++	/**
++	 * Returns the separate pieces this body is now in. Pixels touching by a side or a corner hold together.
++	 * A body still in one piece returns itself; an empty one returns nothing.
++	 */
++	public List<PixelBody> split()
++	{
++		List<PixelBody> pieces = new ArrayList<PixelBody>();
++		List<int[]> groups = groups(null);
++		if(groups.size() == 1)
++		{
++			recenter();
++			pieces.add(this);
++			return pieces;
++		}
++		for(int[] group : groups)
++		{
++			int minX = width, minY = height, maxX = 0, maxY = 0;
++			for(int i : group)
++			{
++				minX = Math.min(minX, i % width);
++				maxX = Math.max(maxX, i % width);
++				minY = Math.min(minY, i / width);
++				maxY = Math.max(maxY, i / width);
++			}
++			PixelBody p = new PixelBody(maxX - minX + 1, maxY - minY + 1);
++			for(int i : group)
++			{
++				p.set(i % width - minX, i / width - minY, Material.of(cells[i]));
++			}
++			// line the piece up with where its pixels already are
++			p.angle = angle;
++			p.comX = comX - minX;
++			p.comY = comY - minY;
++			p.x = x;
++			p.y = y;
++			p.recenter();
++			p.vx = vx;
++			p.vy = vy;
++			p.spin = spin;
++			pieces.add(p);
++		}
++		return pieces;
++	}
++
++	/** How many parts of this material are big enough to work. */
++	public int workingParts(Material m)
++	{
++		int n = 0;
++		for(int[] group : groups(m))
++		{
++			if(group.length >= m.minPart) n++;
++		}
++		return n;
++	}
++
++	public int count(Material m)
++	{
++		int n = 0;
++		for(byte c : cells)
++		{
++			if(c == m.ordinal()) n++;
++		}
++		return n;
++	}
++
++	// connected groups of cell indexes: of one material, or of any material when only is null
++	private List<int[]> groups(Material only)
++	{
++		List<int[]> found = new ArrayList<int[]>();
++		boolean[] seen = new boolean[cells.length];
++		int[] queue = new int[cells.length];
++		for(int start = 0; start < cells.length; start++)
++		{
++			if(seen[start] || !matches(start, only))
++			{
++				continue;
++			}
++			int head = 0, tail = 0;
++			queue[tail++] = start;
++			seen[start] = true;
++			while(head < tail)
++			{
++				int i = queue[head++];
++				for(int ny = i / width - 1; ny <= i / width + 1; ny++)
++				{
++					for(int nx = i % width - 1; nx <= i % width + 1; nx++)
++					{
++						if(nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
++						int n = ny * width + nx;
++						if(!seen[n] && matches(n, only))
++						{
++							seen[n] = true;
++							queue[tail++] = n;
++						}
++					}
++				}
++			}
++			int[] group = new int[tail];
++			System.arraycopy(queue, 0, group, 0, tail);
++			found.add(group);
++		}
++		return found;
++	}
++
++	private boolean matches(int i, Material only)
++	{
++		return only == null ? cells[i] != 0 : cells[i] == only.ordinal();
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/PixelBodyView.java b/core/src/com/mygdx/game/body/PixelBodyView.java
+new file mode 100644
+index 0000000..3c6554e
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/PixelBodyView.java
+@@ -0,0 +1,52 @@
++package com.mygdx.game.body;
++
++import com.badlogic.gdx.graphics.Pixmap;
++import com.badlogic.gdx.graphics.Texture;
++import com.badlogic.gdx.graphics.g2d.Batch;
++import com.badlogic.gdx.math.MathUtils;
++import com.badlogic.gdx.utils.Disposable;
++
++/** Draws one PixelBody. Each view owns its image, so damage to one body never shows on another. */
++public class PixelBodyView implements Disposable
++{
++	private final PixelBody body;
++	private final Pixmap pixmap;
++	private final Texture texture;
++	private int drawn = -1;
++
++	public PixelBodyView(PixelBody body)
++	{
++		this.body = body;
++		pixmap = new Pixmap(body.width, body.height, Pixmap.Format.RGBA8888);
++		pixmap.setBlending(Pixmap.Blending.None);
++		texture = new Texture(pixmap);
++	}
++
++	public void draw(Batch batch)
++	{
++		if(drawn != body.version())
++		{
++			for(int y = 0; y < body.height; y++)
++			{
++				for(int x = 0; x < body.width; x++)
++				{
++					// Pixmap rows count from the top
++					pixmap.drawPixel(x, body.height - 1 - y, body.get(x, y).rgba);
++				}
++			}
++			texture.draw(pixmap, 0, 0);
++			drawn = body.version();
++		}
++		float ox = body.centerX() * PixelBody.CELL, oy = body.centerY() * PixelBody.CELL;
++		batch.draw(texture, body.x - ox, body.y - oy, ox, oy,
++				body.width * PixelBody.CELL, body.height * PixelBody.CELL, 1, 1,
++				body.angle * MathUtils.radiansToDegrees, 0, 0, body.width, body.height, false, false);
++	}
++
++	@Override
++	public void dispose()
++	{
++		texture.dispose();
++		pixmap.dispose();
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/TestShips.java b/core/src/com/mygdx/game/body/TestShips.java
+new file mode 100644
+index 0000000..c5f303b
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/TestShips.java
+@@ -0,0 +1,42 @@
++package com.mygdx.game.body;
++
++/** A hand built ship to shoot at until the editor can make one. */
++public final class TestShips
++{
++	public static PixelBody fighter()
++	{
++		PixelBody s = new PixelBody(49, 56);
++		// nose and fuselage
++		for(int y = 40; y < 56; y++)
++		{
++			int half = (55 - y) * 8 / 15 + 1;
++			fill(s, 24 - half, y, half * 2 + 1, 1, Material.HULL);
++		}
++		fill(s, 15, 8, 19, 32, Material.HULL);
++		// wings on thin struts, so they can be shot off
++		fill(s, 7, 20, 8, 3, Material.HULL);
++		fill(s, 34, 20, 8, 3, Material.HULL);
++		fill(s, 0, 12, 7, 20, Material.HULL);
++		fill(s, 42, 12, 7, 20, Material.HULL);
++
++		fill(s, 20, 20, 9, 9, Material.REACTOR);
++		fill(s, 21, 36, 7, 7, Material.LIFE_SUPPORT);
++		fill(s, 16, 2, 6, 7, Material.ENGINE);
++		fill(s, 27, 2, 6, 7, Material.ENGINE);
++		fill(s, 2, 30, 3, 10, Material.WEAPON);
++		fill(s, 44, 30, 3, 10, Material.WEAPON);
++		s.recenter();
++		return s;
++	}
++
++	private static void fill(PixelBody s, int x, int y, int w, int h, Material m)
++	{
++		for(int cy = y; cy < y + h; cy++)
++		{
++			for(int cx = x; cx < x + w; cx++)
++			{
++				s.set(cx, cy, m);
++			}
++		}
++	}
++}
