@@ -31,7 +31,7 @@ public class PixelBodyView implements Disposable
 				for(int x = 0; x < body.width; x++)
 				{
 					// Pixmap rows count from the top
-					pixmap.drawPixel(x, body.height - 1 - y, body.get(x, y).rgba);
+					pixmap.drawPixel(x, body.height - 1 - y, ShipSkin.color(body, x, y));
 				}
 			}
 			texture.draw(pixmap, 0, 0);

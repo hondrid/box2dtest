@@ -16,6 +16,7 @@ import com.mygdx.SimpleUIPack.uiScrollPanel;
 import com.mygdx.SimpleUIPack.uiTextField;
 import com.mygdx.game.body.Material;
 import com.mygdx.game.body.PixelBody;
+import com.mygdx.game.body.ShipSkin;
 import com.mygdx.game.body.ShipStore;
 
 /** Draw a ship pixel by pixel. Left button paints, right button erases. */
@@ -28,6 +29,15 @@ public class ScreenEditor extends ScreenBase
 	private static final Material[] BUTTONS = { Material.HULL, Material.REACTOR, Material.ENGINE,
 			Material.WEAPON, Material.LIFE_SUPPORT, Material.EMPTY };
 
+	// paint colors, mostly picked from shipSmall.png; the first puts a pixel back to automatic
+	private static final int[] PAINTS = { 0, 0x1d1d1dff, 0x393939ff, 0x525254ff,
+			0x686868ff, 0x8a8a8eff, 0xc8c8ccff, 0x0e1450ff,
+			0x70709cff, 0x6797ccff, 0x62e5f7ff, 0x8ac0dcff,
+			0xb03a34ff, 0xe08a2cff, 0xe8d24aff, 0x4a9a60ff };
+	private static final int SWATCH = 56, GAP = 8, PAINT_X = 280, PAINT_TOP = 408;
+
+	private int paint = PAINTS[4];
+
 	private final MainApp g;
 	private final ShipStore store;
 	private uiDrawPanel canvas;
@@ -35,7 +45,7 @@ public class ScreenEditor extends ScreenBase
 	private uiScrollPanel shipList;
 	private Material brushMaterial = Material.HULL;
 	private String status = "";
-	private boolean listStale = true;
+	private boolean listStale = true, lookStale = true;
 
 	public ScreenEditor(ArrayList<Object> data)
 	{
@@ -62,7 +72,70 @@ public class ScreenEditor extends ScreenBase
 
 	public uiDrawPanel getCanvas()       { return canvas; }
 	public Material getBrushMaterial()   { return brushMaterial; }
-	public void setBrushMaterial(Material m) { brushMaterial = m; }
+	// picking a part goes back to editing parts
+	public void setBrushMaterial(Material m) { brushMaterial = m; setPainting(false); }
+	public int getPaint()                    { return paint; }
+
+	/** What the brush puts down on the layer being edited. */
+	public int brushValue()
+	{
+		return canvas.isTinting() ? paint : brushMaterial.ordinal();
+	}
+
+	public void setPainting(boolean on)
+	{
+		canvas.setTinting(on);
+		canvas.setCellColors(on ? new uiDrawPanel.CellColors()
+		{
+			private PixelBody look;
+
+			@Override
+			public int rgba(int x, int y)
+			{
+				// rebuilt once a frame, on the first cell drawn
+				if(look == null || lookStale)
+				{
+					look = canvasBody();
+					lookStale = false;
+				}
+				return ShipSkin.color(look, x, y);
+			}
+		} : null);
+	}
+
+	/** Picks a paint color if the point is on the palette. */
+	public boolean pickPaint(float x, float y)
+	{
+		if(!canvas.isTinting()) return false;
+		for(int i = 0; i < PAINTS.length; i++)
+		{
+			float sx = swatchX(i), sy = swatchY(i);
+			if(x >= sx && x < sx + SWATCH && y >= sy && y < sy + SWATCH)
+			{
+				paint = PAINTS[i];
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static float swatchX(int i) { return PAINT_X + (i % 4) * (SWATCH + GAP); }
+	private static float swatchY(int i) { return PAINT_TOP - SWATCH - (i / 4) * (SWATCH + GAP); }
+
+	// the whole canvas as a body, untrimmed, so cells line up
+	private PixelBody canvasBody()
+	{
+		PixelBody body = new PixelBody(GRID, GRID);
+		for(int y = 0; y < GRID; y++)
+		{
+			for(int x = 0; x < GRID; x++)
+			{
+				body.set(x, y, Material.values()[canvas.getCell(x, y)]);
+				body.setPaint(x, y, canvas.getTint(x, y));
+			}
+		}
+		return body;
+	}
 	public String getStatus()            { return status; }
 	public ShipStore getStore()          { return store; }
 
@@ -93,6 +166,7 @@ public class ScreenEditor extends ScreenBase
 			for(int x = minX; x <= maxX; x++)
 			{
 				body.set(x - minX, y - minY, Material.values()[canvas.getCell(x, y)]);
+				body.setPaint(x - minX, y - minY, canvas.getTint(x, y));
 			}
 		}
 		body.recenter();
@@ -151,6 +225,7 @@ public class ScreenEditor extends ScreenBase
 				for(int x = 0; x < ship.width; x++)
 				{
 					canvas.setCell(left + x, bottom + y, ship.get(x, y).ordinal());
+					canvas.setTint(left + x, bottom + y, ship.getPaint(x, y));
 				}
 			}
 			nameField.setLabel(names.get(i));
@@ -191,6 +266,7 @@ public class ScreenEditor extends ScreenBase
 		{
 			refreshList();
 		}
+		lookStale = true;
 		ScreenUtils.clear(0, 0, 0, 1);
 		super.render(delta);
 		drawSwatches();
@@ -212,6 +288,24 @@ public class ScreenEditor extends ScreenBase
 			g.shape.setColor(BUTTONS[i] == Material.EMPTY ? Color.DARK_GRAY : new Color(BUTTONS[i].rgba));
 			g.shape.rect(280, y, 32, 32);
 		}
+		if(canvas.isTinting())
+		{
+			for(int i = 0; i < PAINTS.length; i++)
+			{
+				float x = swatchX(i), y = swatchY(i);
+				if(PAINTS[i] == paint)
+				{
+					g.shape.setColor(Color.WHITE);
+					g.shape.rect(x - 4, y - 4, SWATCH + 8, SWATCH + 8);
+				}
+				g.shape.setColor(PAINTS[i] == 0 ? Color.BLACK : new Color(PAINTS[i]));
+				g.shape.rect(x, y, SWATCH, SWATCH);
+			}
+			// an X marks the automatic swatch
+			g.shape.setColor(Color.GRAY);
+			g.shape.rectLine(swatchX(0) + 8, swatchY(0) + 8, swatchX(0) + SWATCH - 8, swatchY(0) + SWATCH - 8, 3);
+			g.shape.rectLine(swatchX(0) + 8, swatchY(0) + SWATCH - 8, swatchX(0) + SWATCH - 8, swatchY(0) + 8, 3);
+		}
 		g.shape.end();
 	}
 
@@ -221,7 +315,8 @@ public class ScreenEditor extends ScreenBase
 		font.setColor(Color.WHITE);
 		g.batch.setProjectionMatrix(getCamera().combined);
 		g.batch.begin();
-		font.draw(g.batch, "Left click paints, right click erases.", 576, 1000);
+		font.draw(g.batch, canvas.isTinting() ? "Editing looks. Left click colors, right click goes back to automatic."
+				: "Editing parts. Left click places, right click erases.", 576, 1000);
 		font.draw(g.batch, "Brush size " + canvas.getBrush() + "   Mirror " + (canvas.isMirror() ? "on" : "off"), 280, 590);
 		font.draw(g.batch, status, 576, 150);
 

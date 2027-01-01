@@ -1,0 +1,566 @@
+diff --git a/assets/ui/editor.json b/assets/ui/editor.json
+index c62c6b1..5d8e793 100644
+--- a/assets/ui/editor.json
++++ b/assets/ui/editor.json
+@@ -4,6 +4,7 @@
+     "type": "uiPanel",
+     "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+     "subs": [
++      {"type": "uiButton", "label": "Parts / Looks", "action": "toggleLayer", "bordered": true, "VRect": {"xs": "280", "ys": "948", "ws": "248", "hs": "32"}},
+       {"type": "uiDrawPanel", "id": "canvas", "VRect": {"xs": "576", "ys": "176", "ws": "768", "hs": "768"}},
+       {"type": "uiButton", "label": "Hull", "action": "paintHull", "bordered": true, "VRect": {"xs": "328", "ys": "900", "ws": "200", "hs": "32"}},
+       {"type": "uiButton", "label": "Reactor", "action": "paintReactor", "bordered": true, "VRect": {"xs": "328", "ys": "852", "ws": "200", "hs": "32"}},
+diff --git a/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java b/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
+index bda623d..f3605b8 100644
+--- a/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
++++ b/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
+@@ -47,6 +47,7 @@ public class ActionRegistry
+ 		registerAction("clearDesign", () -> MA.eScreen.getCanvas().clear());
+ 		registerAction("saveDesign", () -> MA.eScreen.save());
+ 		registerAction("loadDesign", () -> MA.eScreen.loadSelected());
++		registerAction("toggleLayer", () -> MA.eScreen.setPainting(!MA.eScreen.getCanvas().isTinting()));
+ 		registerAction("testDesign", () -> MA.eScreen.test());
+ 	}
+ 
+diff --git a/core/src/com/mygdx/SimpleUIPack/uiDrawPanel.java b/core/src/com/mygdx/SimpleUIPack/uiDrawPanel.java
+index 7558c11..38ce9fb 100644
+--- a/core/src/com/mygdx/SimpleUIPack/uiDrawPanel.java
++++ b/core/src/com/mygdx/SimpleUIPack/uiDrawPanel.java
+@@ -12,6 +12,7 @@ import com.mygdx.game.MainApp;
+ /**
+  * A grid you paint on. Each cell holds a palette index (0 = empty), and the palette says what color
+  * to draw it, so the panel knows nothing about what the indexes mean. Cell (0,0) is the bottom left.
++ * There is a second layer of custom colors over the filled cells, for painting how they look.
+  * The screen that owns the panel passes the mouse to it.
+  */
+ public class uiDrawPanel extends uiPanel
+@@ -24,6 +25,17 @@ public class uiDrawPanel extends uiPanel
+ 	private Color[] palette = new Color[] { Color.CLEAR, Color.WHITE };
+ 	private int brush = 1;
+ 	private boolean mirror = false;
++	private int[] tints = new int[cols * rows];
++	private boolean tinting = false;
++	private CellColors colors;
++
++	/** Overrides what color the filled cells are drawn in. */
++	public interface CellColors
++	{
++		int rgba(int x, int y);
++	}
++
++	private final Color scratch = new Color();
+ 
+ 	public uiDrawPanel(Rectangle r, ArrayList<Object> data)
+ 	{
+@@ -36,6 +48,25 @@ public class uiDrawPanel extends uiPanel
+ 		this.cols = cols;
+ 		this.rows = rows;
+ 		cells = new byte[cols * rows];
++		tints = new int[cols * rows];
++	}
++
++	/** While tinting, strokes color the filled cells (0 removes the color) instead of filling cells. */
++	public void setTinting(boolean t)        { tinting = t; }
++	public boolean isTinting()               { return tinting; }
++	public void setCellColors(CellColors c)  { colors = c; }
++
++	public int getTint(int x, int y)
++	{
++		return tints[y * cols + x];
++	}
++
++	public void setTint(int x, int y, int rgba)
++	{
++		if(x >= 0 && y >= 0 && x < cols && y < rows && getCell(x, y) != 0)
++		{
++			tints[y * cols + x] = rgba;
++		}
+ 	}
+ 
+ 	public void setPalette(Color[] palette)  { this.palette = palette; }
+@@ -56,12 +87,14 @@ public class uiDrawPanel extends uiPanel
+ 		if(x >= 0 && y >= 0 && x < cols && y < rows)
+ 		{
+ 			cells[y * cols + x] = (byte) value;
++			if(value == 0) tints[y * cols + x] = 0;
+ 		}
+ 	}
+ 
+ 	public void clear()
+ 	{
+ 		Arrays.fill(cells, (byte) 0);
++		Arrays.fill(tints, 0);
+ 	}
+ 
+ 	/** The column under a screen x position. */
+@@ -85,15 +118,27 @@ public class uiDrawPanel extends uiPanel
+ 		{
+ 			for(int cx = x - brush / 2; cx < x - brush / 2 + brush; cx++)
+ 			{
+-				setCell(cx, cy, value);
++				apply(cx, cy, value);
+ 				if(mirror)
+ 				{
+-					setCell(cols - 1 - cx, cy, value);
++					apply(cols - 1 - cx, cy, value);
+ 				}
+ 			}
+ 		}
+ 	}
+ 
++	private void apply(int x, int y, int value)
++	{
++		if(tinting)
++		{
++			setTint(x, y, value);
++		}
++		else
++		{
++			setCell(x, y, value);
++		}
++	}
++
+ 	@Override
+ 	public void draw()
+ 	{
+@@ -109,7 +154,15 @@ public class uiDrawPanel extends uiPanel
+ 				int v = getCell(x, y);
+ 				if(v != 0)
+ 				{
+-					g.shape.setColor(palette[v]);
++					if(colors == null)
++					{
++						g.shape.setColor(palette[v]);
++					}
++					else
++					{
++						Color.rgba8888ToColor(scratch, colors.rgba(x, y));
++						g.shape.setColor(scratch);
++					}
+ 					g.shape.rect(VRect.x + x * w, VRect.y + y * h, w, h);
+ 				}
+ 			}
+diff --git a/core/src/com/mygdx/game/InputProcessorEditor.java b/core/src/com/mygdx/game/InputProcessorEditor.java
+index 3c09073..7802443 100644
+--- a/core/src/com/mygdx/game/InputProcessorEditor.java
++++ b/core/src/com/mygdx/game/InputProcessorEditor.java
+@@ -24,12 +24,16 @@ public class InputProcessorEditor extends InputProcessorBase
+ 		boolean used = super.touchDown(x, y, pointer, button);
+ 		uiDrawPanel canvas = screen.getCanvas();
+ 		Vector3 pos = screen.getCamera().unproject(new Vector3(x, y, 0));
++		if(getActive() && button == Buttons.LEFT && screen.pickPaint(pos.x, pos.y))
++		{
++			return true;
++		}
+ 		if(getActive() && !painting && (button == Buttons.LEFT || button == Buttons.RIGHT)
+ 				&& canvas.getVRect().contains(pos.x, pos.y))
+ 		{
+ 			painting = true;
+ 			pointerPainting = pointer;
+-			value = button == Buttons.RIGHT ? 0 : screen.getBrushMaterial().ordinal();
++			value = button == Buttons.RIGHT ? 0 : screen.brushValue();
+ 			lastX = canvas.columnAt(pos.x);
+ 			lastY = canvas.rowAt(pos.y);
+ 			canvas.stroke(lastX, lastY, lastX, lastY, value);
+diff --git a/core/src/com/mygdx/game/ScreenEditor.java b/core/src/com/mygdx/game/ScreenEditor.java
+index 57c8b6a..89c63da 100644
+--- a/core/src/com/mygdx/game/ScreenEditor.java
++++ b/core/src/com/mygdx/game/ScreenEditor.java
+@@ -16,6 +16,7 @@ import com.mygdx.SimpleUIPack.uiScrollPanel;
+ import com.mygdx.SimpleUIPack.uiTextField;
+ import com.mygdx.game.body.Material;
+ import com.mygdx.game.body.PixelBody;
++import com.mygdx.game.body.ShipSkin;
+ import com.mygdx.game.body.ShipStore;
+ 
+ /** Draw a ship pixel by pixel. Left button paints, right button erases. */
+@@ -28,6 +29,15 @@ public class ScreenEditor extends ScreenBase
+ 	private static final Material[] BUTTONS = { Material.HULL, Material.REACTOR, Material.ENGINE,
+ 			Material.WEAPON, Material.LIFE_SUPPORT, Material.EMPTY };
+ 
++	// paint colors, mostly picked from shipSmall.png; the first puts a pixel back to automatic
++	private static final int[] PAINTS = { 0, 0x1d1d1dff, 0x393939ff, 0x525254ff,
++			0x686868ff, 0x8a8a8eff, 0xc8c8ccff, 0x0e1450ff,
++			0x70709cff, 0x6797ccff, 0x62e5f7ff, 0x8ac0dcff,
++			0xb03a34ff, 0xe08a2cff, 0xe8d24aff, 0x4a9a60ff };
++	private static final int SWATCH = 56, GAP = 8, PAINT_X = 280, PAINT_TOP = 408;
++
++	private int paint = PAINTS[4];
++
+ 	private final MainApp g;
+ 	private final ShipStore store;
+ 	private uiDrawPanel canvas;
+@@ -35,7 +45,7 @@ public class ScreenEditor extends ScreenBase
+ 	private uiScrollPanel shipList;
+ 	private Material brushMaterial = Material.HULL;
+ 	private String status = "";
+-	private boolean listStale = true;
++	private boolean listStale = true, lookStale = true;
+ 
+ 	public ScreenEditor(ArrayList<Object> data)
+ 	{
+@@ -62,7 +72,70 @@ public class ScreenEditor extends ScreenBase
+ 
+ 	public uiDrawPanel getCanvas()       { return canvas; }
+ 	public Material getBrushMaterial()   { return brushMaterial; }
+-	public void setBrushMaterial(Material m) { brushMaterial = m; }
++	// picking a part goes back to editing parts
++	public void setBrushMaterial(Material m) { brushMaterial = m; setPainting(false); }
++	public int getPaint()                    { return paint; }
++
++	/** What the brush puts down on the layer being edited. */
++	public int brushValue()
++	{
++		return canvas.isTinting() ? paint : brushMaterial.ordinal();
++	}
++
++	public void setPainting(boolean on)
++	{
++		canvas.setTinting(on);
++		canvas.setCellColors(on ? new uiDrawPanel.CellColors()
++		{
++			private PixelBody look;
++
++			@Override
++			public int rgba(int x, int y)
++			{
++				// rebuilt once a frame, on the first cell drawn
++				if(look == null || lookStale)
++				{
++					look = canvasBody();
++					lookStale = false;
++				}
++				return ShipSkin.color(look, x, y);
++			}
++		} : null);
++	}
++
++	/** Picks a paint color if the point is on the palette. */
++	public boolean pickPaint(float x, float y)
++	{
++		if(!canvas.isTinting()) return false;
++		for(int i = 0; i < PAINTS.length; i++)
++		{
++			float sx = swatchX(i), sy = swatchY(i);
++			if(x >= sx && x < sx + SWATCH && y >= sy && y < sy + SWATCH)
++			{
++				paint = PAINTS[i];
++				return true;
++			}
++		}
++		return false;
++	}
++
++	private static float swatchX(int i) { return PAINT_X + (i % 4) * (SWATCH + GAP); }
++	private static float swatchY(int i) { return PAINT_TOP - SWATCH - (i / 4) * (SWATCH + GAP); }
++
++	// the whole canvas as a body, untrimmed, so cells line up
++	private PixelBody canvasBody()
++	{
++		PixelBody body = new PixelBody(GRID, GRID);
++		for(int y = 0; y < GRID; y++)
++		{
++			for(int x = 0; x < GRID; x++)
++			{
++				body.set(x, y, Material.values()[canvas.getCell(x, y)]);
++				body.setPaint(x, y, canvas.getTint(x, y));
++			}
++		}
++		return body;
++	}
+ 	public String getStatus()            { return status; }
+ 	public ShipStore getStore()          { return store; }
+ 
+@@ -93,6 +166,7 @@ public class ScreenEditor extends ScreenBase
+ 			for(int x = minX; x <= maxX; x++)
+ 			{
+ 				body.set(x - minX, y - minY, Material.values()[canvas.getCell(x, y)]);
++				body.setPaint(x - minX, y - minY, canvas.getTint(x, y));
+ 			}
+ 		}
+ 		body.recenter();
+@@ -151,6 +225,7 @@ public class ScreenEditor extends ScreenBase
+ 				for(int x = 0; x < ship.width; x++)
+ 				{
+ 					canvas.setCell(left + x, bottom + y, ship.get(x, y).ordinal());
++					canvas.setTint(left + x, bottom + y, ship.getPaint(x, y));
+ 				}
+ 			}
+ 			nameField.setLabel(names.get(i));
+@@ -191,6 +266,7 @@ public class ScreenEditor extends ScreenBase
+ 		{
+ 			refreshList();
+ 		}
++		lookStale = true;
+ 		ScreenUtils.clear(0, 0, 0, 1);
+ 		super.render(delta);
+ 		drawSwatches();
+@@ -212,6 +288,24 @@ public class ScreenEditor extends ScreenBase
+ 			g.shape.setColor(BUTTONS[i] == Material.EMPTY ? Color.DARK_GRAY : new Color(BUTTONS[i].rgba));
+ 			g.shape.rect(280, y, 32, 32);
+ 		}
++		if(canvas.isTinting())
++		{
++			for(int i = 0; i < PAINTS.length; i++)
++			{
++				float x = swatchX(i), y = swatchY(i);
++				if(PAINTS[i] == paint)
++				{
++					g.shape.setColor(Color.WHITE);
++					g.shape.rect(x - 4, y - 4, SWATCH + 8, SWATCH + 8);
++				}
++				g.shape.setColor(PAINTS[i] == 0 ? Color.BLACK : new Color(PAINTS[i]));
++				g.shape.rect(x, y, SWATCH, SWATCH);
++			}
++			// an X marks the automatic swatch
++			g.shape.setColor(Color.GRAY);
++			g.shape.rectLine(swatchX(0) + 8, swatchY(0) + 8, swatchX(0) + SWATCH - 8, swatchY(0) + SWATCH - 8, 3);
++			g.shape.rectLine(swatchX(0) + 8, swatchY(0) + SWATCH - 8, swatchX(0) + SWATCH - 8, swatchY(0) + 8, 3);
++		}
+ 		g.shape.end();
+ 	}
+ 
+@@ -221,7 +315,8 @@ public class ScreenEditor extends ScreenBase
+ 		font.setColor(Color.WHITE);
+ 		g.batch.setProjectionMatrix(getCamera().combined);
+ 		g.batch.begin();
+-		font.draw(g.batch, "Left click paints, right click erases.", 576, 1000);
++		font.draw(g.batch, canvas.isTinting() ? "Editing looks. Left click colors, right click goes back to automatic."
++				: "Editing parts. Left click places, right click erases.", 576, 1000);
+ 		font.draw(g.batch, "Brush size " + canvas.getBrush() + "   Mirror " + (canvas.isMirror() ? "on" : "off"), 280, 590);
+ 		font.draw(g.batch, status, 576, 150);
+ 
+diff --git a/core/src/com/mygdx/game/body/PixelBody.java b/core/src/com/mygdx/game/body/PixelBody.java
+index 3d92e19..6220175 100644
+--- a/core/src/com/mygdx/game/body/PixelBody.java
++++ b/core/src/com/mygdx/game/body/PixelBody.java
+@@ -14,6 +14,8 @@ public class PixelBody
+ 
+ 	public final int width, height;
+ 	private final byte[] cells;
++	// visual layer: a hand picked color per pixel, 0 for automatic
++	private final int[] paint;
+ 
+ 	/** World position of the center of mass. */
+ 	public float x, y;
+@@ -31,6 +33,7 @@ public class PixelBody
+ 		this.width = width;
+ 		this.height = height;
+ 		cells = new byte[width * height];
++		paint = new int[width * height];
+ 	}
+ 
+ 	public Material get(int cx, int cy)
+@@ -53,9 +56,25 @@ public class PixelBody
+ 		if(cells[i] == 0 && m != Material.EMPTY) size++;
+ 		if(cells[i] != 0 && m == Material.EMPTY) size--;
+ 		cells[i] = (byte) m.ordinal();
++		if(m == Material.EMPTY) paint[i] = 0;
+ 		version++;
+ 	}
+ 
++	public int getPaint(int cx, int cy)
++	{
++		return cx < 0 || cy < 0 || cx >= width || cy >= height ? 0 : paint[cy * width + cx];
++	}
++
++	/** Only existing pixels can be painted. */
++	public void setPaint(int cx, int cy, int rgba)
++	{
++		if(get(cx, cy) != Material.EMPTY)
++		{
++			paint[cy * width + cx] = rgba;
++			version++;
++		}
++	}
++
+ 	public int size()            { return size; }
+ 	/** Goes up whenever a pixel changes. */
+ 	public int version()         { return version; }
+@@ -154,6 +173,7 @@ public class PixelBody
+ 			for(int i : group)
+ 			{
+ 				p.set(i % width - minX, i / width - minY, Material.of(cells[i]));
++				p.setPaint(i % width - minX, i / width - minY, paint[i]);
+ 			}
+ 			// line the piece up with where its pixels already are
+ 			p.angle = angle;
+@@ -179,6 +199,7 @@ public class PixelBody
+ 	{
+ 		PixelBody c = new PixelBody(width, height);
+ 		System.arraycopy(cells, 0, c.cells, 0, cells.length);
++		System.arraycopy(paint, 0, c.paint, 0, paint.length);
+ 		c.size = size;
+ 		c.recenter();
+ 		return c;
+diff --git a/core/src/com/mygdx/game/body/PixelBodyView.java b/core/src/com/mygdx/game/body/PixelBodyView.java
+index 3c6554e..7d3ede7 100644
+--- a/core/src/com/mygdx/game/body/PixelBodyView.java
++++ b/core/src/com/mygdx/game/body/PixelBodyView.java
+@@ -31,7 +31,7 @@ public class PixelBodyView implements Disposable
+ 				for(int x = 0; x < body.width; x++)
+ 				{
+ 					// Pixmap rows count from the top
+-					pixmap.drawPixel(x, body.height - 1 - y, body.get(x, y).rgba);
++					pixmap.drawPixel(x, body.height - 1 - y, ShipSkin.color(body, x, y));
+ 				}
+ 			}
+ 			texture.draw(pixmap, 0, 0);
+diff --git a/core/src/com/mygdx/game/body/ShipSkin.java b/core/src/com/mygdx/game/body/ShipSkin.java
+new file mode 100644
+index 0000000..c72ec31
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/ShipSkin.java
+@@ -0,0 +1,100 @@
++package com.mygdx.game.body;
++
++/**
++ * How a ship looks, in the style of shipSmall.png: gunmetal with dark edges and a glowing reactor.
++ * A hand painted pixel wins over the automatic color. Nothing here changes how the ship works.
++ */
++public final class ShipSkin
++{
++	// gunmetal, from the outline inward
++	private static final int[] HULL = { 0x1d1d1dff, 0x393939ff, 0x525254ff, 0x686868ff };
++
++	public static int color(PixelBody b, int x, int y)
++	{
++		Material m = b.get(x, y);
++		if(m == Material.EMPTY)
++		{
++			return 0;
++		}
++		int paint = b.getPaint(x, y);
++		if(paint != 0)
++		{
++			return paint;
++		}
++		int depth = depth(b, x, y);
++		switch(m)
++		{
++			case REACTOR:
++				return inside(b, x, y) ? 0x62e5f7ff : 0x6797ccff;
++			case ENGINE:
++				return depth == 0 ? 0x10164aff : depth == 1 ? 0x1c2668ff : 0x2c3c8cff;
++			case WEAPON:
++				return depth == 0 ? 0x3a1c1cff : 0x6e3434ff;
++			case LIFE_SUPPORT:
++				return depth == 0 ? 0x1c332cff : 0x3f6a5aff;
++			default:
++				int base = HULL[depth];
++				// light comes from above
++				if(depth > 0 && b.get(x, y + 2) == Material.EMPTY) base = shade(base, 14);
++				int glow = reactorDistance(b, x, y);
++				return glow == 1 ? mix(base, 0x70709cff, 0.75f) : glow == 2 ? mix(base, 0x6c6c86ff, 0.45f) : base;
++		}
++	}
++
++	// 0 on the outline of the ship, up to 3 well inside it
++	private static int depth(PixelBody b, int x, int y)
++	{
++		for(int r = 1; r <= 3; r++)
++		{
++			if(b.get(x - r, y) == Material.EMPTY || b.get(x + r, y) == Material.EMPTY
++					|| b.get(x, y - r) == Material.EMPTY || b.get(x, y + r) == Material.EMPTY)
++			{
++				return r - 1;
++			}
++		}
++		return 3;
++	}
++
++	// surrounded by more of the same part
++	private static boolean inside(PixelBody b, int x, int y)
++	{
++		Material m = b.get(x, y);
++		return b.get(x - 1, y) == m && b.get(x + 1, y) == m && b.get(x, y - 1) == m && b.get(x, y + 1) == m;
++	}
++
++	// 1 or 2 when a reactor is that close, otherwise 3
++	private static int reactorDistance(PixelBody b, int x, int y)
++	{
++		int best = 3;
++		for(int dy = -2; dy <= 2; dy++)
++		{
++			for(int dx = -2; dx <= 2; dx++)
++			{
++				if(b.get(x + dx, y + dy) == Material.REACTOR)
++				{
++					best = Math.min(best, Math.max(Math.abs(dx), Math.abs(dy)));
++				}
++			}
++		}
++		return best;
++	}
++
++	private static int shade(int rgba, int amount)
++	{
++		int r = Math.min(255, (rgba >>> 24) + amount);
++		int g = Math.min(255, ((rgba >>> 16) & 255) + amount);
++		int b = Math.min(255, ((rgba >>> 8) & 255) + amount);
++		return r << 24 | g << 16 | b << 8 | 255;
++	}
++
++	private static int mix(int a, int b, float t)
++	{
++		int out = 255;
++		for(int s = 8; s <= 24; s += 8)
++		{
++			int from = (a >>> s) & 255, to = (b >>> s) & 255;
++			out |= (int) (from + (to - from) * t) << s;
++		}
++		return out;
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/ShipStore.java b/core/src/com/mygdx/game/body/ShipStore.java
+index dfae7b2..9e54970 100644
+--- a/core/src/com/mygdx/game/body/ShipStore.java
++++ b/core/src/com/mygdx/game/body/ShipStore.java
+@@ -67,12 +67,27 @@ public class ShipStore
+ 			}
+ 			rows.add(row.toString());
+ 		}
++		// then the painted pixels: paint x y color
++		for(int y = 0; y < ship.height; y++)
++		{
++			for(int x = 0; x < ship.width; x++)
++			{
++				if(ship.getPaint(x, y) != 0)
++				{
++					rows.add(String.format("paint %d %d %08x", x, y, ship.getPaint(x, y)));
++				}
++			}
++		}
+ 		Files.write(file(name).toPath(), rows, StandardCharsets.UTF_8);
+ 	}
+ 
+ 	public PixelBody load(String name) throws IOException
+ 	{
+-		List<String> rows = Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8);
++		List<String> rows = new ArrayList<String>(), paint = new ArrayList<String>();
++		for(String line : Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8))
++		{
++			(line.startsWith("paint ") ? paint : rows).add(line);
++		}
+ 		int width = 0;
+ 		for(String row : rows)
+ 		{
+@@ -91,6 +106,18 @@ public class ShipStore
+ 				ship.set(x, y, Material.fromCode(row.charAt(x)));
+ 			}
+ 		}
++		for(String line : paint)
++		{
++			String[] p = line.split(" ");
++			try
++			{
++				ship.setPaint(Integer.parseInt(p[1]), Integer.parseInt(p[2]), (int) Long.parseLong(p[3], 16));
++			}
++			catch(RuntimeException e)
++			{
++				throw new IOException(name + " has a bad line: " + line, e);
++			}
++		}
+ 		ship.recenter();
+ 		return ship;
+ 	}

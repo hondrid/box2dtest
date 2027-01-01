@@ -67,12 +67,27 @@ public class ShipStore
 			}
 			rows.add(row.toString());
 		}
+		// then the painted pixels: paint x y color
+		for(int y = 0; y < ship.height; y++)
+		{
+			for(int x = 0; x < ship.width; x++)
+			{
+				if(ship.getPaint(x, y) != 0)
+				{
+					rows.add(String.format("paint %d %d %08x", x, y, ship.getPaint(x, y)));
+				}
+			}
+		}
 		Files.write(file(name).toPath(), rows, StandardCharsets.UTF_8);
 	}
 
 	public PixelBody load(String name) throws IOException
 	{
-		List<String> rows = Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8);
+		List<String> rows = new ArrayList<String>(), paint = new ArrayList<String>();
+		for(String line : Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8))
+		{
+			(line.startsWith("paint ") ? paint : rows).add(line);
+		}
 		int width = 0;
 		for(String row : rows)
 		{
@@ -89,6 +104,18 @@ public class ShipStore
 			for(int x = 0; x < row.length(); x++)
 			{
 				ship.set(x, y, Material.fromCode(row.charAt(x)));
+			}
+		}
+		for(String line : paint)
+		{
+			String[] p = line.split(" ");
+			try
+			{
+				ship.setPaint(Integer.parseInt(p[1]), Integer.parseInt(p[2]), (int) Long.parseLong(p[3], 16));
+			}
+			catch(RuntimeException e)
+			{
+				throw new IOException(name + " has a bad line: " + line, e);
 			}
 		}
 		ship.recenter();

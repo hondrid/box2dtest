@@ -12,6 +12,7 @@ import com.mygdx.game.MainApp;
 /**
  * A grid you paint on. Each cell holds a palette index (0 = empty), and the palette says what color
  * to draw it, so the panel knows nothing about what the indexes mean. Cell (0,0) is the bottom left.
+ * There is a second layer of custom colors over the filled cells, for painting how they look.
  * The screen that owns the panel passes the mouse to it.
  */
 public class uiDrawPanel extends uiPanel
@@ -24,6 +25,17 @@ public class uiDrawPanel extends uiPanel
 	private Color[] palette = new Color[] { Color.CLEAR, Color.WHITE };
 	private int brush = 1;
 	private boolean mirror = false;
+	private int[] tints = new int[cols * rows];
+	private boolean tinting = false;
+	private CellColors colors;
+
+	/** Overrides what color the filled cells are drawn in. */
+	public interface CellColors
+	{
+		int rgba(int x, int y);
+	}
+
+	private final Color scratch = new Color();
 
 	public uiDrawPanel(Rectangle r, ArrayList<Object> data)
 	{
@@ -36,6 +48,25 @@ public class uiDrawPanel extends uiPanel
 		this.cols = cols;
 		this.rows = rows;
 		cells = new byte[cols * rows];
+		tints = new int[cols * rows];
+	}
+
+	/** While tinting, strokes color the filled cells (0 removes the color) instead of filling cells. */
+	public void setTinting(boolean t)        { tinting = t; }
+	public boolean isTinting()               { return tinting; }
+	public void setCellColors(CellColors c)  { colors = c; }
+
+	public int getTint(int x, int y)
+	{
+		return tints[y * cols + x];
+	}
+
+	public void setTint(int x, int y, int rgba)
+	{
+		if(x >= 0 && y >= 0 && x < cols && y < rows && getCell(x, y) != 0)
+		{
+			tints[y * cols + x] = rgba;
+		}
 	}
 
 	public void setPalette(Color[] palette)  { this.palette = palette; }
@@ -56,12 +87,14 @@ public class uiDrawPanel extends uiPanel
 		if(x >= 0 && y >= 0 && x < cols && y < rows)
 		{
 			cells[y * cols + x] = (byte) value;
+			if(value == 0) tints[y * cols + x] = 0;
 		}
 	}
 
 	public void clear()
 	{
 		Arrays.fill(cells, (byte) 0);
+		Arrays.fill(tints, 0);
 	}
 
 	/** The column under a screen x position. */
@@ -85,12 +118,24 @@ public class uiDrawPanel extends uiPanel
 		{
 			for(int cx = x - brush / 2; cx < x - brush / 2 + brush; cx++)
 			{
-				setCell(cx, cy, value);
+				apply(cx, cy, value);
 				if(mirror)
 				{
-					setCell(cols - 1 - cx, cy, value);
+					apply(cols - 1 - cx, cy, value);
 				}
 			}
+		}
+	}
+
+	private void apply(int x, int y, int value)
+	{
+		if(tinting)
+		{
+			setTint(x, y, value);
+		}
+		else
+		{
+			setCell(x, y, value);
 		}
 	}
 
@@ -109,7 +154,15 @@ public class uiDrawPanel extends uiPanel
 				int v = getCell(x, y);
 				if(v != 0)
 				{
-					g.shape.setColor(palette[v]);
+					if(colors == null)
+					{
+						g.shape.setColor(palette[v]);
+					}
+					else
+					{
+						Color.rgba8888ToColor(scratch, colors.rgba(x, y));
+						g.shape.setColor(scratch);
+					}
 					g.shape.rect(VRect.x + x * w, VRect.y + y * h, w, h);
 				}
 			}

@@ -14,6 +14,8 @@ public class PixelBody
 
 	public final int width, height;
 	private final byte[] cells;
+	// visual layer: a hand picked color per pixel, 0 for automatic
+	private final int[] paint;
 
 	/** World position of the center of mass. */
 	public float x, y;
@@ -31,6 +33,7 @@ public class PixelBody
 		this.width = width;
 		this.height = height;
 		cells = new byte[width * height];
+		paint = new int[width * height];
 	}
 
 	public Material get(int cx, int cy)
@@ -53,7 +56,23 @@ public class PixelBody
 		if(cells[i] == 0 && m != Material.EMPTY) size++;
 		if(cells[i] != 0 && m == Material.EMPTY) size--;
 		cells[i] = (byte) m.ordinal();
+		if(m == Material.EMPTY) paint[i] = 0;
 		version++;
+	}
+
+	public int getPaint(int cx, int cy)
+	{
+		return cx < 0 || cy < 0 || cx >= width || cy >= height ? 0 : paint[cy * width + cx];
+	}
+
+	/** Only existing pixels can be painted. */
+	public void setPaint(int cx, int cy, int rgba)
+	{
+		if(get(cx, cy) != Material.EMPTY)
+		{
+			paint[cy * width + cx] = rgba;
+			version++;
+		}
 	}
 
 	public int size()            { return size; }
@@ -154,6 +173,7 @@ public class PixelBody
 			for(int i : group)
 			{
 				p.set(i % width - minX, i / width - minY, Material.of(cells[i]));
+				p.setPaint(i % width - minX, i / width - minY, paint[i]);
 			}
 			// line the piece up with where its pixels already are
 			p.angle = angle;
@@ -179,6 +199,7 @@ public class PixelBody
 	{
 		PixelBody c = new PixelBody(width, height);
 		System.arraycopy(cells, 0, c.cells, 0, cells.length);
+		System.arraycopy(paint, 0, c.paint, 0, paint.length);
 		c.size = size;
 		c.recenter();
 		return c;

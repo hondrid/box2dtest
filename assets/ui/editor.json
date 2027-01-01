@@ -4,6 +4,7 @@
     "type": "uiPanel",
     "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
     "subs": [
+      {"type": "uiButton", "label": "Parts / Looks", "action": "toggleLayer", "bordered": true, "VRect": {"xs": "280", "ys": "948", "ws": "248", "hs": "32"}},
       {"type": "uiDrawPanel", "id": "canvas", "VRect": {"xs": "576", "ys": "176", "ws": "768", "hs": "768"}},
       {"type": "uiButton", "label": "Hull", "action": "paintHull", "bordered": true, "VRect": {"xs": "328", "ys": "900", "ws": "200", "hs": "32"}},
       {"type": "uiButton", "label": "Reactor", "action": "paintReactor", "bordered": true, "VRect": {"xs": "328", "ys": "852", "ws": "200", "hs": "32"}},

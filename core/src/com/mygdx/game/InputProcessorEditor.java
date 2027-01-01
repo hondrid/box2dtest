@@ -24,12 +24,16 @@ public class InputProcessorEditor extends InputProcessorBase
 		boolean used = super.touchDown(x, y, pointer, button);
 		uiDrawPanel canvas = screen.getCanvas();
 		Vector3 pos = screen.getCamera().unproject(new Vector3(x, y, 0));
+		if(getActive() && button == Buttons.LEFT && screen.pickPaint(pos.x, pos.y))
+		{
+			return true;
+		}
 		if(getActive() && !painting && (button == Buttons.LEFT || button == Buttons.RIGHT)
 				&& canvas.getVRect().contains(pos.x, pos.y))
 		{
 			painting = true;
 			pointerPainting = pointer;
-			value = button == Buttons.RIGHT ? 0 : screen.getBrushMaterial().ordinal();
+			value = button == Buttons.RIGHT ? 0 : screen.brushValue();
 			lastX = canvas.columnAt(pos.x);
 			lastY = canvas.rowAt(pos.y);
 			canvas.stroke(lastX, lastY, lastX, lastY, value);
