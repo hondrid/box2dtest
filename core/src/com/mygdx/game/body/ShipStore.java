@@ -83,8 +83,14 @@ public class ShipStore
 
 	public PixelBody load(String name) throws IOException
 	{
+		return parse(name, Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8));
+	}
+
+	/** Reads the lines of a ship file; the name is only used in error messages. */
+	public static PixelBody parse(String name, List<String> lines) throws IOException
+	{
 		List<String> rows = new ArrayList<String>(), paint = new ArrayList<String>();
-		for(String line : Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8))
+		for(String line : lines)
 		{
 			(line.startsWith("paint ") ? paint : rows).add(line);
 		}
@@ -120,6 +126,15 @@ public class ShipStore
 		}
 		ship.recenter();
 		return ship;
+	}
+
+	/** Adds a ship file with this text, unless there is already one by that name. */
+	public void addIfMissing(String name, String text) throws IOException
+	{
+		if(!exists(name) && (folder.isDirectory() || folder.mkdirs()))
+		{
+			Files.write(file(name).toPath(), text.getBytes(StandardCharsets.UTF_8));
+		}
 	}
 
 	private File file(String name)

@@ -23,7 +23,8 @@ public class InputProcessorDamageTest extends InputProcessorBase
 		Vector3 pos = screen.getCamera().unproject(new Vector3(x, y, 0));
 		if(getActive() && button == Buttons.LEFT && pos.y > BUTTON_STRIP)
 		{
-			screen.fire(pos.x, pos.y);
+			Vector3 hit = screen.getView().unproject(new Vector3(x, y, 0));
+			screen.fire(hit.x, hit.y);
 			return true;
 		}
 		return super.touchDown(x, y, pointer, button);

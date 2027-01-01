@@ -6,10 +6,15 @@ public enum Material
 	// minPart is how many touching pixels a part needs to work (0 = not a part)
 	EMPTY('.', 0x00000000, 0),
 	HULL('H', 0x8c949eff, 0),
-	REACTOR('R', 0xffb020ff, 24),
-	ENGINE('E', 0x3c8cffff, 20),
-	WEAPON('W', 0xe0413cff, 12),
-	LIFE_SUPPORT('L', 0x46c86eff, 16);
+	REACTOR('R', 0xffb020ff, 9),
+	ENGINE('E', 0x3c8cffff, 6),
+	WEAPON('W', 0xe0413cff, 4),
+	LIFE_SUPPORT('L', 0x46c86eff, 4),
+	// raw material out of asteroids
+	ICE('I', 0xa8d8f0ff, 0),
+	CARBON('C', 0x4a423cff, 0),
+	SILICATE('S', 0xa08a6aff, 0),
+	IRON_NICKEL('N', 0xb8a89cff, 0);
 
 	// values() copies the array on every call, so keep one
 	private static final Material[] ALL = values();

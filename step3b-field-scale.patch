@@ -1,0 +1,1096 @@
+diff --git a/assets/ships/shipSmall.ship b/assets/ships/shipSmall.ship
+new file mode 100644
+index 0000000..86315fc
+--- /dev/null
++++ b/assets/ships/shipSmall.ship
+@@ -0,0 +1,258 @@
++.HHH.........................
++..HHHH.......................
++HHHHHHHHHHHH.................
++..HHHHHHHHHHHHHH.............
++HH.HHHHHHHHH.................
++.EH.HHHHHHHHHHHHH............
++.EEHHRRRRRRHHHHHHHHHWWWW.....
++.HEEERRRRHHHHHHHHHHHWWWWWWWWW
++..EEERRRRRHH.................
++..EEERRRRRHH.................
++.HEEERRRRHHHHHHHHHHHWWWWWWWWW
++.EEHHRRRRRRHHHHHHHHHWWWW.....
++.EH.HHHHHHHHHHHHH............
++HH.HHHHHHHHH.................
++..HHHHHHHHHHHHHH.............
++HHHHHHHHHHHH.................
++..HHHH.......................
++.HHH.........................
++paint 1 0 1d1d1dff
++paint 2 0 1d1d1dff
++paint 3 0 1d1d1dff
++paint 2 1 261d35ff
++paint 3 1 323233ff
++paint 4 1 272728ff
++paint 5 1 1d1d1dff
++paint 0 2 1d1d1dff
++paint 1 2 252525ff
++paint 2 2 2d2d2eff
++paint 3 2 323233ff
++paint 4 2 343435ff
++paint 5 2 303031ff
++paint 6 2 2d2d2eff
++paint 7 2 2b2b2cff
++paint 8 2 1d1d1dff
++paint 9 2 1d1d1dff
++paint 10 2 1d1d1dff
++paint 11 2 1d1d1dff
++paint 2 3 45454991
++paint 3 3 343435ff
++paint 4 3 393939ff
++paint 5 3 393939ff
++paint 6 3 393939ff
++paint 7 3 393939ff
++paint 8 3 393939ff
++paint 9 3 393939ff
++paint 10 3 393939ff
++paint 11 3 393939ff
++paint 12 3 2b2b2cff
++paint 13 3 2b2b2cff
++paint 14 3 1d1d1dff
++paint 15 3 45454991
++paint 0 4 45454991
++paint 1 4 1d1d1dff
++paint 3 4 45454991
++paint 4 4 484848ff
++paint 5 4 515151ff
++paint 6 4 515151ff
++paint 7 4 515151ff
++paint 8 4 484848ff
++paint 9 4 3c3c3cff
++paint 10 4 252525ff
++paint 11 4 1d1d1dff
++paint 1 5 201d4dff
++paint 2 5 252525ff
++paint 4 5 1d1d1dff
++paint 5 5 686868ff
++paint 6 5 686868ff
++paint 7 5 686868ff
++paint 8 5 686868ff
++paint 9 5 666666ff
++paint 10 5 5e5e5fff
++paint 11 5 59595aff
++paint 12 5 59595aff
++paint 13 5 59595aff
++paint 14 5 1d1d1dff
++paint 15 5 1d1d1dff
++paint 16 5 1d1d1dff
++paint 1 6 1b1c47ff
++paint 2 6 151d4dff
++paint 3 6 3d3d40ff
++paint 4 6 3d3d40ff
++paint 5 6 6c6c86ff
++paint 6 6 6e6e8dff
++paint 7 6 707094ff
++paint 8 6 6e6e8dff
++paint 9 6 6c6c86ff
++paint 10 6 6a6a84ff
++paint 11 6 393939ff
++paint 12 6 393939ff
++paint 13 6 393939ff
++paint 14 6 393939ff
++paint 15 6 393939ff
++paint 16 6 393939ff
++paint 17 6 353535ff
++paint 18 6 353535ff
++paint 19 6 353535ff
++paint 20 6 2b2b2bff
++paint 21 6 1d1d1dff
++paint 22 6 1d1d1dff
++paint 23 6 1d1d1dff
++paint 1 7 45454991
++paint 2 7 121c5eff
++paint 3 7 061350ff
++paint 4 7 4c4c6dff
++paint 5 7 6982aaff
++paint 6 7 87aad0ff
++paint 7 7 94b2d2ff
++paint 8 7 688dbcff
++paint 9 7 575778ff
++paint 10 7 4f4f52ff
++paint 11 7 525254ff
++paint 12 7 525254ff
++paint 13 7 525254ff
++paint 14 7 525254ff
++paint 15 7 525254ff
++paint 16 7 525254ff
++paint 17 7 525254ff
++paint 18 7 525254ff
++paint 19 7 525254ff
++paint 20 7 525254ff
++paint 21 7 525254ff
++paint 22 7 525254ff
++paint 23 7 49494bff
++paint 24 7 3d3d40ff
++paint 25 7 3d3d40ff
++paint 26 7 353537ff
++paint 27 7 1d1d1dff
++paint 28 7 1d1d1dff
++paint 2 8 1a1330ff
++paint 3 8 42425eff
++paint 4 8 6797ccff
++paint 5 8 8ac0dcff
++paint 6 8 62e5f7ff
++paint 7 8 62e5f7ff
++paint 8 8 5cc7d5ff
++paint 9 8 6797ccff
++paint 10 8 515166ff
++paint 11 8 221d2bff
++paint 2 9 1a1330ff
++paint 3 9 42425eff
++paint 4 9 6797ccff
++paint 5 9 8ac0dcff
++paint 6 9 62e5f7ff
++paint 7 9 62e5f7ff
++paint 8 9 5cc7d5ff
++paint 9 9 6797ccff
++paint 10 9 515166ff
++paint 11 9 221d2bff
++paint 1 10 45454991
++paint 2 10 121c5eff
++paint 3 10 061350ff
++paint 4 10 4c4c6dff
++paint 5 10 6982aaff
++paint 6 10 79a5c7ff
++paint 7 10 7aaac0ff
++paint 8 10 5487b2ff
++paint 9 10 575778ff
++paint 10 10 4f4f52ff
++paint 11 10 525254ff
++paint 12 10 525254ff
++paint 13 10 525254ff
++paint 14 10 525254ff
++paint 15 10 525254ff
++paint 16 10 525254ff
++paint 17 10 525254ff
++paint 18 10 525254ff
++paint 19 10 525254ff
++paint 20 10 525254ff
++paint 21 10 525254ff
++paint 22 10 525254ff
++paint 23 10 49494bff
++paint 24 10 3d3d40ff
++paint 25 10 3d3d40ff
++paint 26 10 353537ff
++paint 27 10 1d1d1dff
++paint 28 10 1d1d1dff
++paint 1 11 1b1c47ff
++paint 2 11 151d4dff
++paint 3 11 3d3d40ff
++paint 4 11 3d3d40ff
++paint 5 11 6c6c86ff
++paint 6 11 6e6e8dff
++paint 7 11 707094ff
++paint 8 11 6e6e8dff
++paint 9 11 6c6c86ff
++paint 10 11 6a6a84ff
++paint 11 11 393939ff
++paint 12 11 393939ff
++paint 13 11 393939ff
++paint 14 11 393939ff
++paint 15 11 393939ff
++paint 16 11 393939ff
++paint 17 11 353535ff
++paint 18 11 353535ff
++paint 19 11 353535ff
++paint 20 11 2b2b2bff
++paint 21 11 1d1d1dff
++paint 22 11 1d1d1dff
++paint 23 11 1d1d1dff
++paint 1 12 201d4dff
++paint 2 12 252525ff
++paint 4 12 1d1d1dff
++paint 5 12 686868ff
++paint 6 12 686868ff
++paint 7 12 686868ff
++paint 8 12 686868ff
++paint 9 12 686868ff
++paint 10 12 616161ff
++paint 11 12 59595aff
++paint 12 12 59595aff
++paint 13 12 434344ff
++paint 14 12 1d1d1dff
++paint 15 12 1d1d1dff
++paint 16 12 1d1d1dff
++paint 0 13 45454991
++paint 1 13 1d1d1dff
++paint 3 13 45454991
++paint 4 13 484848ff
++paint 5 13 515151ff
++paint 6 13 515151ff
++paint 7 13 515151ff
++paint 8 13 484848ff
++paint 9 13 3c3c3cff
++paint 10 13 252525ff
++paint 11 13 1d1d1dff
++paint 2 14 45454991
++paint 3 14 343435ff
++paint 4 14 393939ff
++paint 5 14 393939ff
++paint 6 14 393939ff
++paint 7 14 393939ff
++paint 8 14 393939ff
++paint 9 14 393939ff
++paint 10 14 393939ff
++paint 11 14 393939ff
++paint 12 14 2b2b2cff
++paint 13 14 2b2b2cff
++paint 14 14 1d1d1dff
++paint 15 14 45454991
++paint 0 15 1d1d1dff
++paint 1 15 252525ff
++paint 2 15 2d2d2eff
++paint 3 15 323233ff
++paint 4 15 343435ff
++paint 5 15 303031ff
++paint 6 15 2d2d2eff
++paint 7 15 2b2b2cff
++paint 8 15 1d1d1dff
++paint 9 15 1d1d1dff
++paint 10 15 1d1d1dff
++paint 11 15 1d1d1dff
++paint 2 16 261d35ff
++paint 3 16 323233ff
++paint 4 16 272728ff
++paint 5 16 1d1d1dff
++paint 1 17 1d1d1dff
++paint 2 17 1d1d1dff
++paint 3 17 1d1d1dff
+diff --git a/core/src/com/mygdx/game/FogOfWar.java b/core/src/com/mygdx/game/FogOfWar.java
+new file mode 100644
+index 0000000..89c7b2e
+--- /dev/null
++++ b/core/src/com/mygdx/game/FogOfWar.java
+@@ -0,0 +1,53 @@
++package com.mygdx.game;
++
++import java.util.HashMap;
++import java.util.Map;
++
++import com.badlogic.gdx.graphics.Color;
++import com.badlogic.gdx.graphics.Pixmap;
++import com.badlogic.gdx.graphics.Texture;
++import com.badlogic.gdx.graphics.g2d.Batch;
++
++/**
++ * The same darkness as TextureOverlay, with the same rings around the ship, kept for each sector
++ * visited. It is stored at half size to save memory.
++ */
++public class FogOfWar
++{
++	private static final int W = 960, H = 540;
++	private static final Color[] RINGS = { new Color(0, 0, 0, 0.5f), new Color(0, 0, 0, 0.25f),
++			new Color(0, 0, 0, 0.125f), new Color(0, 0, 0, 0.0625f) };
++	private static final int[] RADII = { 64, 60, 32, 16 };
++
++	private final Map<String, Pixmap> sectors = new HashMap<String, Pixmap>();
++	private final Texture texture = new Texture(W, H, Pixmap.Format.RGBA8888);
++
++	public void draw(Batch batch, int sectorX, int sectorY, float shipX, float shipY)
++	{
++		String key = sectorX + "," + sectorY;
++		Pixmap p = sectors.get(key);
++		if(p == null)
++		{
++			p = new Pixmap(W, H, Pixmap.Format.RGBA8888);
++			p.setBlending(Pixmap.Blending.None);
++			p.setColor(Color.BLACK);
++			p.fill();
++			sectors.put(key, p);
++		}
++		// Pixmap rows count from the top
++		int x = (int) (shipX / 2), y = H - (int) (shipY / 2);
++		for(int i = 0; i < RINGS.length; i++)
++		{
++			p.setColor(RINGS[i]);
++			p.fillCircle(x, y, RADII[i]);
++		}
++		texture.draw(p, 0, 0);
++		batch.draw(texture, 0, 0, W * 2, H * 2);
++	}
++
++	public void clear()
++	{
++		for(Pixmap p : sectors.values()) p.dispose();
++		sectors.clear();
++	}
++}
+diff --git a/core/src/com/mygdx/game/InputProcessorDamageTest.java b/core/src/com/mygdx/game/InputProcessorDamageTest.java
+index 08a7285..3f39a6d 100644
+--- a/core/src/com/mygdx/game/InputProcessorDamageTest.java
++++ b/core/src/com/mygdx/game/InputProcessorDamageTest.java
+@@ -23,7 +23,8 @@ public class InputProcessorDamageTest extends InputProcessorBase
+ 		Vector3 pos = screen.getCamera().unproject(new Vector3(x, y, 0));
+ 		if(getActive() && button == Buttons.LEFT && pos.y > BUTTON_STRIP)
+ 		{
+-			screen.fire(pos.x, pos.y);
++			Vector3 hit = screen.getView().unproject(new Vector3(x, y, 0));
++			screen.fire(hit.x, hit.y);
+ 			return true;
+ 		}
+ 		return super.touchDown(x, y, pointer, button);
+diff --git a/core/src/com/mygdx/game/InputProcessorField.java b/core/src/com/mygdx/game/InputProcessorField.java
+index 6a5c5da..994c42d 100644
+--- a/core/src/com/mygdx/game/InputProcessorField.java
++++ b/core/src/com/mygdx/game/InputProcessorField.java
+@@ -36,6 +36,11 @@ public class InputProcessorField extends InputProcessorBase
+ 			screen.newField();
+ 			return true;
+ 		}
++		if(k == Keys.F)
++		{
++			screen.toggleFog();
++			return true;
++		}
+ 		return press(k, true) || super.keyDown(k);
+ 	}
+ 
+diff --git a/core/src/com/mygdx/game/ScreenDamageTest.java b/core/src/com/mygdx/game/ScreenDamageTest.java
+index 8a365c0..438b9c2 100644
+--- a/core/src/com/mygdx/game/ScreenDamageTest.java
++++ b/core/src/com/mygdx/game/ScreenDamageTest.java
+@@ -18,6 +18,10 @@ import com.mygdx.game.body.TestShips;
+ public class ScreenDamageTest extends ScreenBase
+ {
+ 	private static final float BLAST_RADIUS = 3f; // cells
++	private static final float MAGNIFY = 7f;
++
++	private final com.badlogic.gdx.graphics.OrthographicCamera view =
++			new com.badlogic.gdx.graphics.OrthographicCamera(MainApp.rwidth, MainApp.rheight);
+ 
+ 	private final MainApp g;
+ 	private final ArrayList<PixelBody> bodies = new ArrayList<PixelBody>();
+@@ -29,6 +33,8 @@ public class ScreenDamageTest extends ScreenBase
+ 	{
+ 		super(data);
+ 		g = (MainApp) getMainApp();
++		view.zoom = 1f / MAGNIFY; // centered on 0,0, where the ship is placed
++		view.update();
+ 	}
+ 
+ 	public void setDesign(PixelBody design)
+@@ -43,7 +49,7 @@ public class ScreenDamageTest extends ScreenBase
+ 		views.clear();
+ 		bodies.clear();
+ 		ship = design == null ? TestShips.fighter() : design.copy();
+-		ship.place(MainApp.rwidth / 2f, MainApp.rheight / 2f);
++		ship.place(0, 0);
+ 		add(ship);
+ 	}
+ 
+@@ -86,8 +92,8 @@ public class ScreenDamageTest extends ScreenBase
+ 				{
+ 					float dx = p.x - x, dy = p.y - y;
+ 					float length = Math.max(1f, (float) Math.sqrt(dx * dx + dy * dy));
+-					p.vx += dx / length * 40f;
+-					p.vy += dy / length * 40f;
++					p.vx += dx / length * 6f;
++					p.vy += dy / length * 6f;
+ 					p.spin += MathUtils.random(-0.6f, 0.6f);
+ 				}
+ 				add(p);
+@@ -100,6 +106,7 @@ public class ScreenDamageTest extends ScreenBase
+ 		return p.count(Material.REACTOR) * 10000 + p.size();
+ 	}
+ 
++	public com.badlogic.gdx.graphics.OrthographicCamera getView() { return view; }
+ 	public PixelBody getShip()            { return ship; }
+ 	public List<PixelBody> getBodies()    { return bodies; }
+ 
+@@ -111,13 +118,16 @@ public class ScreenDamageTest extends ScreenBase
+ 			resetShip();
+ 		}
+ 		ScreenUtils.clear(0, 0, 0, 1);
+-		g.batch.setProjectionMatrix(getCamera().combined);
++		g.batch.setProjectionMatrix(view.combined);
+ 		g.batch.begin();
+ 		for(int i = 0; i < bodies.size(); i++)
+ 		{
+ 			bodies.get(i).update(Math.min(Gdx.graphics.getDeltaTime(), 0.05f));
+ 			views.get(i).draw(g.batch);
+ 		}
++		g.batch.end();
++		g.batch.setProjectionMatrix(getCamera().combined);
++		g.batch.begin();
+ 		drawStatus();
+ 		g.batch.end();
+ 		super.render(delta);
+diff --git a/core/src/com/mygdx/game/ScreenEditor.java b/core/src/com/mygdx/game/ScreenEditor.java
+index 8f69d4b..5c70cdf 100644
+--- a/core/src/com/mygdx/game/ScreenEditor.java
++++ b/core/src/com/mygdx/game/ScreenEditor.java
+@@ -5,6 +5,7 @@ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
++import com.badlogic.gdx.Gdx;
+ import com.badlogic.gdx.graphics.Color;
+ import com.badlogic.gdx.graphics.g2d.BitmapFont;
+ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+@@ -52,6 +53,15 @@ public class ScreenEditor extends ScreenBase
+ 		super(data);
+ 		g = (MainApp) getMainApp();
+ 		store = new ShipStore(new File(g.SaveDir, "Ships"));
++		try
++		{
++			// so the original ship can be loaded and changed
++			store.addIfMissing("shipSmall", Gdx.files.internal(ScreenField.DEFAULT_SHIP).readString("UTF-8"));
++		}
++		catch(IOException e)
++		{
++			Gdx.app.error("ScreenEditor", "Could not copy the starter ship", e);
++		}
+ 	}
+ 
+ 	@Override
+@@ -290,9 +300,21 @@ public class ScreenEditor extends ScreenBase
+ 		ScreenUtils.clear(0, 0, 0, 1);
+ 		super.render(delta);
+ 		drawSwatches();
++		drawSizeGuide();
+ 		drawText();
+ 	}
+ 
++	// the middle 32 by 32 cells: the size of shipSmall.png and the asteroid art
++	private void drawSizeGuide()
++	{
++		com.badlogic.gdx.math.Rectangle r = canvas.getVRect();
++		g.shape.setProjectionMatrix(getCamera().combined);
++		g.shape.begin(ShapeType.Line);
++		g.shape.setColor(0.35f, 0.6f, 0.75f, 1);
++		g.shape.rect(r.x + r.width / 4, r.y + r.height / 4, r.width / 2, r.height / 2);
++		g.shape.end();
++	}
++
+ 	private void drawSwatches()
+ 	{
+ 		g.shape.setProjectionMatrix(getCamera().combined);
+@@ -340,6 +362,7 @@ public class ScreenEditor extends ScreenBase
+ 		font.draw(g.batch, "Brush size " + canvas.getBrush() + "   Mirror " + (canvas.isMirror() ? "on" : "off"), 280, 590);
+ 		font.draw(g.batch, status, 576, 150);
+ 		font.draw(g.batch, "FRONT >>", 1250, 975);
++		font.draw(g.batch, "Blue box: 32 x 32, the size of shipSmall", 576, 120);
+ 
+ 		// what it costs to build, and whether its parts would work
+ 		PixelBody ship = design();
+diff --git a/core/src/com/mygdx/game/ScreenField.java b/core/src/com/mygdx/game/ScreenField.java
+index d413e05..04fd7b3 100644
+--- a/core/src/com/mygdx/game/ScreenField.java
++++ b/core/src/com/mygdx/game/ScreenField.java
+@@ -2,6 +2,7 @@ package com.mygdx.game;
+ 
+ import java.io.IOException;
+ import java.util.ArrayList;
++import java.util.Arrays;
+ import java.util.IdentityHashMap;
+ import java.util.Iterator;
+ import java.util.Map;
+@@ -9,7 +10,6 @@ import java.util.Random;
+ 
+ import com.badlogic.gdx.Gdx;
+ import com.badlogic.gdx.graphics.Color;
+-import com.badlogic.gdx.graphics.OrthographicCamera;
+ import com.badlogic.gdx.graphics.g2d.BitmapFont;
+ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+ import com.badlogic.gdx.utils.ScreenUtils;
+@@ -21,20 +21,20 @@ import com.mygdx.game.body.PixelBodyView;
+ import com.mygdx.game.body.ShipStore;
+ import com.mygdx.game.body.TestShips;
+ 
+-/** Fly your ship among asteroids, shoot them apart and collect what comes off. */
++/** Fly your ship among asteroids, shoot them apart and collect what comes off. One screen is one sector. */
+ public class ScreenField extends ScreenBase
+ {
+ 	/** File name, in the save folder, of the design you fly. */
+ 	public static final String ACTIVE_SHIP = "active";
++	/** shipSmall.png with its parts marked, flown until you pick your own. */
++	public static final String DEFAULT_SHIP = "ships/shipSmall.ship";
+ 
+-	private static final float ZOOM = 2.2f;
+-	private static final int STARS = 900;
+ 	private static final Material[] ORES = { Material.ICE, Material.CARBON, Material.SILICATE, Material.IRON_NICKEL };
+ 
+ 	private final MainApp g;
+-	private final OrthographicCamera world = new OrthographicCamera(MainApp.rwidth, MainApp.rheight);
+ 	private final Map<PixelBody, PixelBodyView> views = new IdentityHashMap<PixelBody, PixelBodyView>();
+-	private final float[] stars = new float[STARS * 2];
++	private final FogOfWar fog = new FogOfWar();
++	private boolean foggy = true;
+ 	private final Color scratch = new Color();
+ 	private AsteroidField field;
+ 	private float time;
+@@ -44,20 +44,16 @@ public class ScreenField extends ScreenBase
+ 	{
+ 		super(data);
+ 		g = (MainApp) getMainApp();
+-		Random r = new Random(7);
+-		for(int i = 0; i < stars.length; i++)
+-		{
+-			stars[i] = (r.nextFloat() - 0.5f) * AsteroidField.RADIUS * 4;
+-		}
+-		world.zoom = ZOOM;
+ 	}
+ 
+ 	public AsteroidField getField() { return field; }
++	public void toggleFog()         { foggy = !foggy; }
+ 
+ 	public void newField()
+ 	{
+ 		for(PixelBodyView v : views.values()) v.dispose();
+ 		views.clear();
++		fog.clear();
+ 		PixelBody ship = null;
+ 		ShipStore store = new ShipStore(g.SaveDir);
+ 		if(store.exists(ACTIVE_SHIP))
+@@ -71,8 +67,21 @@ public class ScreenField extends ScreenBase
+ 				Gdx.app.error("ScreenField", "Could not load your ship", e);
+ 			}
+ 		}
+-		field = new AsteroidField(ship != null ? ship : TestShips.fighter(), new Random());
+-		field.populate(16, 2);
++		field = new AsteroidField(ship != null ? ship : starterShip(), new Random());
++	}
++
++	private static PixelBody starterShip()
++	{
++		try
++		{
++			String text = Gdx.files.internal(DEFAULT_SHIP).readString("UTF-8");
++			return ShipStore.parse(DEFAULT_SHIP, Arrays.asList(text.split("\\r?\\n")));
++		}
++		catch(Exception e)
++		{
++			Gdx.app.error("ScreenField", "Could not load " + DEFAULT_SHIP, e);
++			return TestShips.fighter();
++		}
+ 	}
+ 
+ 	public void setKeys(boolean up, boolean down, boolean left, boolean right, boolean firing)
+@@ -97,35 +106,38 @@ public class ScreenField extends ScreenBase
+ 		field.update(step, (up ? 1 : 0) - (down ? 0.5f : 0), (left ? 1 : 0) - (right ? 1 : 0), firing);
+ 
+ 		ScreenUtils.clear(0, 0, 0, 1);
+-		world.position.set(field.ship.x, field.ship.y, 0);
+-		world.update();
+-		drawStarsAndDust();
++		g.batch.setProjectionMatrix(getCamera().combined);
++		g.batch.begin();
++		Backdrop.draw(g.batch);
++		g.batch.end();
++		drawDust();
+ 		drawBodies();
+ 		drawShotsAndOre();
++		if(foggy)
++		{
++			g.batch.begin();
++			fog.draw(g.batch, field.sectorX(), field.sectorY(), field.ship.x, field.ship.y);
++			g.batch.end();
++		}
+ 		drawStatus();
+ 		super.render(delta);
+ 	}
+ 
+-	private void drawStarsAndDust()
++	// dust streaming into the asteroid that is still forming
++	private void drawDust()
+ 	{
+-		g.shape.setProjectionMatrix(world.combined);
++		g.shape.setProjectionMatrix(getCamera().combined);
+ 		g.shape.begin(ShapeType.Filled);
+-		g.shape.setColor(0.35f, 0.35f, 0.45f, 1);
+-		for(int i = 0; i < stars.length; i += 2)
+-		{
+-			g.shape.rect(stars[i], stars[i + 1], 3, 3);
+-		}
+-		// dust streaming into the asteroids that are still forming
+-		g.shape.setColor(0.65f, 0.55f, 0.42f, 1);
++		g.shape.setColor(0.55f, 0.45f, 0.38f, 1);
+ 		for(AsteroidField.Rock r : field.rocks)
+ 		{
+ 			if(!r.forming()) continue;
+-			for(int i = 0; i < 90; i++)
++			for(int i = 0; i < 70; i++)
+ 			{
+ 				float fall = (time * 0.12f + i * 0.0613f) % 1f;
+-				float distance = 320 - fall * 260;
++				float distance = 70 - fall * 55;
+ 				float angle = i * 2.399f + fall * 1.5f;
+-				g.shape.rect(r.body.x + (float) Math.cos(angle) * distance, r.body.y + (float) Math.sin(angle) * distance, 5, 5);
++				g.shape.rect(r.body.x + (float) Math.cos(angle) * distance, r.body.y + (float) Math.sin(angle) * distance, 1, 1);
+ 			}
+ 		}
+ 		g.shape.end();
+@@ -143,7 +155,7 @@ public class ScreenField extends ScreenBase
+ 				it.remove();
+ 			}
+ 		}
+-		g.batch.setProjectionMatrix(world.combined);
++		g.batch.setProjectionMatrix(getCamera().combined);
+ 		g.batch.begin();
+ 		for(AsteroidField.Rock r : field.rocks)
+ 		{
+@@ -175,19 +187,19 @@ public class ScreenField extends ScreenBase
+ 
+ 	private void drawShotsAndOre()
+ 	{
+-		g.shape.setProjectionMatrix(world.combined);
++		g.shape.setProjectionMatrix(getCamera().combined);
+ 		g.shape.begin(ShapeType.Filled);
+ 		for(AsteroidField.Ore o : field.ore)
+ 		{
+ 			Color.rgba8888ToColor(scratch, o.material.rgba);
+ 			g.shape.setColor(scratch);
+-			float size = 6 + (float) Math.sqrt(o.amount) * 2;
++			float size = 1 + (float) Math.sqrt(o.amount) * 0.7f;
+ 			g.shape.rect(o.x - size / 2, o.y - size / 2, size, size);
+ 		}
+ 		g.shape.setColor(1f, 0.85f, 0.4f, 1);
+ 		for(AsteroidField.Shot s : field.shots)
+ 		{
+-			g.shape.rectLine(s.x, s.y, s.x - s.vx * 0.02f, s.y - s.vy * 0.02f, 6);
++			g.shape.rectLine(s.x, s.y, s.x - s.vx * 0.02f, s.y - s.vy * 0.02f, 2);
+ 		}
+ 		g.shape.end();
+ 	}
+@@ -196,23 +208,27 @@ public class ScreenField extends ScreenBase
+ 	{
+ 		BitmapFont font = g.getFont();
+ 		font.setColor(Color.WHITE);
++		font.getData().setScale(0.75f);
+ 		g.batch.setProjectionMatrix(getCamera().combined);
+ 		g.batch.begin();
+-		float y = getRHeight() - 30;
+-		font.draw(g.batch, "W/S thrust, A/D turn, Space fire, R new field, Esc menu", 30, y);
+-		font.draw(g.batch, "Cargo", 30, y -= 44);
++		// speed and sector sit where the game screen has them
++		font.draw(g.batch, "Speed: " + (int) field.speed() + " px/s", 8, 24);
++		font.draw(g.batch, "Sector [" + field.sectorX() + "][" + field.sectorY() + "]", 168, 24);
++		float y = getRHeight() - 12;
++		font.draw(g.batch, "W/S thrust, A/D turn, Space fire, F fog, R new field, Esc menu", 8, y);
++		font.draw(g.batch, "Cargo", 8, y -= 32);
+ 		for(Material m : ORES)
+ 		{
+-			font.draw(g.batch, m.name().replace('_', '-') + ": " + field.cargo(m), 30, y -= 28);
++			font.draw(g.batch, m.name().replace('_', '-') + ": " + field.cargo(m), 8, y -= 22);
+ 		}
+ 		font.setColor(Color.RED);
+-		if(!field.canFly()) font.draw(g.batch, "NO FLIGHT: needs a working reactor and engine", 30, y -= 44);
+-		if(!field.canShoot()) font.draw(g.batch, "NO WEAPONS: needs a working reactor and weapon", 30, y -= 28);
++		if(!field.canFly()) font.draw(g.batch, "NO FLIGHT: needs a working reactor and engine", 8, y -= 32);
++		if(!field.canShoot()) font.draw(g.batch, "NO WEAPONS: needs a working reactor and weapon", 8, y -= 22);
+ 		font.setColor(Color.WHITE);
+ 
+ 		// what is the nearest asteroid?
+ 		AsteroidField.Rock near = null;
+-		double best = 900;
++		double best = 200;
+ 		for(AsteroidField.Rock r : field.rocks)
+ 		{
+ 			double d = Math.hypot(r.body.x - field.ship.x, r.body.y - field.ship.y);
+@@ -224,8 +240,9 @@ public class ScreenField extends ScreenBase
+ 		}
+ 		if(near != null)
+ 		{
+-			font.draw(g.batch, near.type + "-type asteroid" + (near.forming() ? " (still forming)" : ""), 1600, getRHeight() - 30);
++			font.draw(g.batch, near.type + "-type asteroid" + (near.forming() ? " (still forming)" : ""), 1650, getRHeight() - 12);
+ 		}
+ 		g.batch.end();
++		font.getData().setScale(1f);
+ 	}
+ }
+diff --git a/core/src/com/mygdx/game/body/AsteroidField.java b/core/src/com/mygdx/game/body/AsteroidField.java
+index a115e6e..832a974 100644
+--- a/core/src/com/mygdx/game/body/AsteroidField.java
++++ b/core/src/com/mygdx/game/body/AsteroidField.java
+@@ -1,17 +1,22 @@
+ package com.mygdx.game.body;
+ 
+ import java.util.ArrayList;
++import java.util.HashMap;
+ import java.util.Iterator;
+ import java.util.List;
++import java.util.Map;
+ import java.util.Random;
+ 
+ /** Everything that happens in the asteroid field: flying, shooting, breaking rock and collecting it. */
+ public class AsteroidField
+ {
+-	public static final float RADIUS = 2600f;
+-	private static final float SHOT_SPEED = 900f, SHOT_LIFE = 1.1f, COOLDOWN = 0.18f, BLAST = 2.5f;
++	/** A sector is one screen, as in the rest of the game. */
++	public static final float WIDTH = 1920f, HEIGHT = 1080f;
++	private static final int ROCKS_PER_SECTOR = 50;
++	private static final float SHOT_SPEED = 420f, SHOT_LIFE = 0.45f, COOLDOWN = 0.18f, BLAST = 2f;
++	private static final float MAX_SPEED = 120f;
+ 	// how far past the ship ore is pulled in from
+-	private static final float MAGNET = 220f, GRAINS_PER_SECOND = 12f;
++	private static final float MAGNET = 40f, GRAINS_PER_SECOND = 8f;
+ 
+ 	public static class Rock
+ 	{
+@@ -44,7 +49,10 @@ public class AsteroidField
+ 	}
+ 
+ 	public final PixelBody ship;
+-	public final List<Rock> rocks = new ArrayList<Rock>();
++	/** The rocks in the sector the ship is in. */
++	public List<Rock> rocks;
++	private final Map<String, List<Rock>> sectors = new HashMap<String, List<Rock>>();
++	private int sectorX = 500, sectorY = 500;
+ 	public final List<Shot> shots = new ArrayList<Shot>();
+ 	public final List<Ore> ore = new ArrayList<Ore>();
+ 	private final int[] cargo = new int[Material.values().length];
+@@ -58,50 +66,87 @@ public class AsteroidField
+ 	{
+ 		this.ship = ship;
+ 		this.random = random;
+-		ship.x = ship.y = ship.vx = ship.vy = ship.angle = ship.spin = 0;
++		ship.x = WIDTH / 2;
++		ship.y = HEIGHT / 2;
++		ship.vx = ship.vy = ship.angle = ship.spin = 0;
+ 		powered = ship.workingParts(Material.REACTOR) > 0;
+ 		enginePixels = ship.workingParts(Material.ENGINE) > 0 ? ship.count(Material.ENGINE) : 0;
+ 		guns = ship.muzzles(Material.WEAPON);
++		enterSector();
+ 	}
+ 
++	public int sectorX()  { return sectorX; }
++	public int sectorY()  { return sectorY; }
++	public float speed()  { return (float) Math.hypot(ship.vx, ship.vy); }
++
+ 	public boolean canFly()   { return powered && enginePixels > 0; }
+ 	public boolean canShoot() { return powered && !guns.isEmpty(); }
+ 	public int cargo(Material m) { return cargo[m.ordinal()]; }
+ 
+-	public void populate(int count, int forming)
++	// sectors are made the first time they are visited and remembered after that
++	private void enterSector()
+ 	{
+-		for(int i = 0; i < count; i++)
++		String key = sectorX + "," + sectorY;
++		rocks = sectors.get(key);
++		if(rocks == null)
+ 		{
+-			AsteroidForge forge = new AsteroidForge(AsteroidType.pick(random.nextFloat()), 300 + random.nextInt(1500), random);
+-			boolean young = i < forming;
+-			forge.grow(young ? 60 : Integer.MAX_VALUE);
+-			Rock rock = new Rock(forge.body, forge.type, young ? forge : null);
+-			// the forming ones start close enough to watch
+-			double angle = young ? i * 2.4 + 0.5 : random.nextDouble() * Math.PI * 2;
+-			for(int tries = 0; tries < 50; tries++)
++			rocks = new ArrayList<Rock>();
++			sectors.put(key, rocks);
++			// one still forming, where the growing asteroid has always been
++			add(new AsteroidForge(AsteroidType.pick(random.nextFloat()), 900, random), 60, WIDTH / 2 + 128, HEIGHT / 2 + 128);
++			for(int i = 0; i < ROCKS_PER_SECTOR; i++)
+ 			{
+-				float distance = young ? 900f : 700f + random.nextFloat() * (RADIUS - 700f);
+-				rock.body.x = (float) Math.cos(angle) * distance;
+-				rock.body.y = (float) Math.sin(angle) * distance;
+-				if(clearOfRocks(rock.body)) break;
+-				angle += 0.7;
++				int target = random.nextFloat() < 0.08f ? 1200 + random.nextInt(900) : 250 + random.nextInt(500);
++				AsteroidForge forge = new AsteroidForge(AsteroidType.pick(random.nextFloat()), target, random);
++				for(int tries = 0; tries < 40; tries++)
++				{
++					float x = 32 + random.nextFloat() * (WIDTH - 64), y = 32 + random.nextFloat() * (HEIGHT - 64);
++					if(clearOfRocks(x, y) && Math.hypot(x - ship.x, y - ship.y) > 110)
++					{
++						add(forge, Integer.MAX_VALUE, x, y);
++						break;
++					}
++				}
+ 			}
+-			rock.body.vx = (random.nextFloat() - 0.5f) * 14;
+-			rock.body.vy = (random.nextFloat() - 0.5f) * 14;
+-			rock.body.spin = (random.nextFloat() - 0.5f) * 0.15f;
+-			rocks.add(rock);
+ 		}
+ 	}
+ 
+-	private boolean clearOfRocks(PixelBody b)
++	private void add(AsteroidForge forge, int grains, float x, float y)
++	{
++		forge.grow(grains);
++		Rock rock = new Rock(forge.body, forge.type, forge.done() ? null : forge);
++		rock.body.x = x;
++		rock.body.y = y;
++		rock.body.vx = (random.nextFloat() - 0.5f) * 5;
++		rock.body.vy = (random.nextFloat() - 0.5f) * 5;
++		rock.body.spin = (random.nextFloat() - 0.5f) * 0.2f;
++		rocks.add(rock);
++	}
++
++	private boolean clearOfRocks(float x, float y)
+ 	{
+ 		for(Rock r : rocks)
+ 		{
+-			if(Math.hypot(r.body.x - b.x, r.body.y - b.y) < 450) return false;
++			if(Math.hypot(r.body.x - x, r.body.y - y) < 80) return false;
+ 		}
+ 		return true;
+ 	}
+ 
++	// flying off one side of the screen comes out the other side of the next sector
++	private void changeSectors()
++	{
++		int dx = ship.x < 0 ? -1 : ship.x > WIDTH ? 1 : 0;
++		int dy = ship.y < 0 ? -1 : ship.y > HEIGHT ? 1 : 0;
++		if(dx == 0 && dy == 0) return;
++		sectorX += dx;
++		sectorY += dy;
++		ship.x -= dx * WIDTH;
++		ship.y -= dy * HEIGHT;
++		shots.clear();
++		ore.clear();
++		enterSector();
++	}
++
+ 	/** thrust and turn are between -1 and 1; turn is counter clockwise. */
+ 	public void update(float delta, float thrust, float turn, boolean firing)
+ 	{
+@@ -112,9 +157,12 @@ public class AsteroidField
+ 			fire();
+ 			cooldown = COOLDOWN;
+ 		}
++		changeSectors();
+ 		for(Rock r : rocks)
+ 		{
+ 			r.body.update(delta);
++			r.body.x = (r.body.x + WIDTH) % WIDTH;
++			r.body.y = (r.body.y + HEIGHT) % HEIGHT;
+ 			if(r.forge != null)
+ 			{
+ 				r.pending += delta * GRAINS_PER_SECOND;
+@@ -134,13 +182,15 @@ public class AsteroidField
+ 	{
+ 		float oldX = ship.x, oldY = ship.y, oldAngle = ship.angle;
+ 		// more engine for the weight means quicker
+-		float power = canFly() ? Math.min(1.5f, enginePixels * 12f / ship.size()) : 0;
+-		ship.vx += (float) Math.cos(ship.angle) * thrust * 500 * power * delta;
+-		ship.vy += (float) Math.sin(ship.angle) * thrust * 500 * power * delta;
+-		float drag = 1f - 0.5f * delta;
+-		ship.vx *= drag;
+-		ship.vy *= drag;
+-		ship.spin = turn * (canFly() ? 1f + 2f * Math.min(1f, power) : 0);
++		float power = canFly() ? Math.min(1f, enginePixels * 12f / ship.size()) : 0;
++		ship.vx += (float) Math.cos(ship.angle) * thrust * 70 * power * delta;
++		ship.vy += (float) Math.sin(ship.angle) * thrust * 70 * power * delta;
++		float keep = 1f - 0.25f * delta;
++		float fast = speed();
++		if(fast > MAX_SPEED) keep *= MAX_SPEED / fast;
++		ship.vx *= keep;
++		ship.vy *= keep;
++		ship.spin = turn * (canFly() ? 1f + power : 0);
+ 		ship.update(delta);
+ 
+ 		Rock hit = touching();
+@@ -241,8 +291,8 @@ public class AsteroidField
+ 					}
+ 					float dx = p.x - x, dy = p.y - y;
+ 					float length = Math.max(1f, (float) Math.sqrt(dx * dx + dy * dy));
+-					p.vx += dx / length * 12;
+-					p.vy += dy / length * 12;
++					p.vx += dx / length * 6;
++					p.vy += dy / length * 6;
+ 					rocks.add(new Rock(p, rock.type, null));
+ 				}
+ 			}
+@@ -269,8 +319,8 @@ public class AsteroidField
+ 		Ore o = new Ore();
+ 		o.x = x;
+ 		o.y = y;
+-		o.vx = (random.nextFloat() - 0.5f) * 80;
+-		o.vy = (random.nextFloat() - 0.5f) * 80;
++		o.vx = (random.nextFloat() - 0.5f) * 24;
++		o.vy = (random.nextFloat() - 0.5f) * 24;
+ 		o.material = m;
+ 		o.amount = amount;
+ 		ore.add(o);
+@@ -283,7 +333,7 @@ public class AsteroidField
+ 			Ore o = it.next();
+ 			float dx = ship.x - o.x, dy = ship.y - o.y;
+ 			float distance = (float) Math.sqrt(dx * dx + dy * dy);
+-			if(distance < ship.reach() * 0.5f + 20)
++			if(distance < ship.reach() * 0.5f + 4)
+ 			{
+ 				cargo[o.material.ordinal()] += o.amount;
+ 				it.remove();
+@@ -291,8 +341,8 @@ public class AsteroidField
+ 			}
+ 			if(distance < ship.reach() + MAGNET)
+ 			{
+-				o.vx = dx / distance * 320;
+-				o.vy = dy / distance * 320;
++				o.vx = dx / distance * 160;
++				o.vy = dy / distance * 160;
+ 			}
+ 			else
+ 			{
+diff --git a/core/src/com/mygdx/game/body/AsteroidForge.java b/core/src/com/mygdx/game/body/AsteroidForge.java
+index d977f66..a9ee21f 100644
+--- a/core/src/com/mygdx/game/body/AsteroidForge.java
++++ b/core/src/com/mygdx/game/body/AsteroidForge.java
+@@ -9,19 +9,21 @@ import java.util.Random;
+ public class AsteroidForge
+ {
+ 	public static final int SIZE = 64;
+-	private static final float VEIN = 6f; // cells
++	private static final float VEIN = 5f; // cells
+ 
+ 	public final PixelBody body = new PixelBody(SIZE, SIZE);
+ 	public final AsteroidType type;
+ 	private final Random random;
+ 	private final int target, seed;
+ 	private final float axisX, axisY, stretch;
++	private final float lumpSize; // grows with the asteroid
+ 
+ 	public AsteroidForge(AsteroidType type, int target, Random random)
+ 	{
+ 		this.type = type;
+ 		this.target = Math.min(target, 2400);
+ 		this.random = random;
++		this.lumpSize = Math.max(3f, (float) Math.sqrt(this.target) * 0.22f);
+ 		this.seed = random.nextInt();
+ 		double axis = random.nextDouble() * Math.PI;
+ 		axisX = (float) Math.cos(axis);
+@@ -81,7 +83,7 @@ public class AsteroidForge
+ 	{
+ 		float dx = x + 0.5f - SIZE / 2, dy = y + 0.5f - SIZE / 2;
+ 		float u = (dx * axisX + dy * axisY) / stretch, v = -dx * axisY + dy * axisX;
+-		return (float) Math.sqrt(u * u + v * v) + noise(x / 8f, y / 8f, seed - 1) * 11;
++		return (float) Math.sqrt(u * u + v * v) + noise(x / lumpSize, y / lumpSize, seed - 1) * lumpSize * 0.8f;
+ 	}
+ 
+ 	// fly in from a random direction toward a point near the middle, and stop at first contact
+diff --git a/core/src/com/mygdx/game/body/Material.java b/core/src/com/mygdx/game/body/Material.java
+index 47ff238..d9854d7 100644
+--- a/core/src/com/mygdx/game/body/Material.java
++++ b/core/src/com/mygdx/game/body/Material.java
+@@ -6,10 +6,10 @@ public enum Material
+ 	// minPart is how many touching pixels a part needs to work (0 = not a part)
+ 	EMPTY('.', 0x00000000, 0),
+ 	HULL('H', 0x8c949eff, 0),
+-	REACTOR('R', 0xffb020ff, 24),
+-	ENGINE('E', 0x3c8cffff, 20),
+-	WEAPON('W', 0xe0413cff, 12),
+-	LIFE_SUPPORT('L', 0x46c86eff, 16),
++	REACTOR('R', 0xffb020ff, 9),
++	ENGINE('E', 0x3c8cffff, 6),
++	WEAPON('W', 0xe0413cff, 4),
++	LIFE_SUPPORT('L', 0x46c86eff, 4),
+ 	// raw material out of asteroids
+ 	ICE('I', 0xa8d8f0ff, 0),
+ 	CARBON('C', 0x4a423cff, 0),
+diff --git a/core/src/com/mygdx/game/body/PixelBody.java b/core/src/com/mygdx/game/body/PixelBody.java
+index 0b36af1..58ac18e 100644
+--- a/core/src/com/mygdx/game/body/PixelBody.java
++++ b/core/src/com/mygdx/game/body/PixelBody.java
+@@ -9,8 +9,8 @@ import java.util.List;
+  */
+ public class PixelBody
+ {
+-	/** World units along one side of a cell. */
+-	public static final float CELL = 8f;
++	/** World units along one side of a cell: one pixel, like the rest of the game's art. */
++	public static final float CELL = 1f;
+ 
+ 	public final int width, height;
+ 	private final byte[] cells;
+diff --git a/core/src/com/mygdx/game/body/ShipSkin.java b/core/src/com/mygdx/game/body/ShipSkin.java
+index 099d876..ced9bc1 100644
+--- a/core/src/com/mygdx/game/body/ShipSkin.java
++++ b/core/src/com/mygdx/game/body/ShipSkin.java
+@@ -33,13 +33,13 @@ public final class ShipSkin
+ 			case LIFE_SUPPORT:
+ 				return depth == 0 ? 0x1c332cff : 0x3f6a5aff;
+ 			case ICE:
+-				return rock(0x9cc8e4ff, depth, x, y);
++				return rock(b, x, y, depth, 0x52707cff);
+ 			case CARBON:
+-				return rock(0x453c36ff, depth, x, y);
++				return rock(b, x, y, depth, 0x2a2a2eff);
+ 			case SILICATE:
+-				return rock(0x8c7658ff, depth, x, y);
++				return rock(b, x, y, depth, 0x51241cff);
+ 			case IRON_NICKEL:
+-				return rock(0xa89488ff, depth, x, y);
++				return rock(b, x, y, depth, 0x6a5450ff);
+ 			default:
+ 				int base = HULL[depth];
+ 				// light comes from above
+@@ -49,11 +49,27 @@ public final class ShipSkin
+ 		}
+ 	}
+ 
+-	// darker at the edge, with a grainy surface
+-	private static int rock(int color, int depth, int x, int y)
++	// like Asteroids.png: a pale rim, a dark mottled face and small craters
++	private static int rock(PixelBody b, int x, int y, int depth, int color)
+ 	{
+-		float grain = AsteroidForge.corner(x, y, 17);
+-		return shade(mix(0x181410ff, color, 0.55f + depth * 0.15f), (int) (grain * 22) - 11);
++		int grain = (int) (AsteroidForge.corner(x, y, 17) * 20) - 10;
++		if(depth == 0)
++		{
++			// lit from the upper left
++			boolean lit = b.get(x, y + 1) == Material.EMPTY || b.get(x - 1, y) == Material.EMPTY;
++			return shade(mix(color, 0xabababff, lit ? 0.85f : 0.35f), grain);
++		}
++		// one crater to a patch, at a spot picked by the patch
++		int px = x / 7, py = y / 7;
++		if(AsteroidForge.corner(px, py, 5) < 0.7f)
++		{
++			int dx = x - (px * 7 + 2 + (int) (AsteroidForge.corner(px, py, 6) * 3));
++			int dy = y - (py * 7 + 2 + (int) (AsteroidForge.corner(px, py, 8) * 3));
++			int d = dx * dx + dy * dy;
++			if(d <= 2) return 0x120d0dff;
++			if(d <= 5 && dy < 0) return shade(color, 40);
++		}
++		return shade(mix(0x120d0dff, color, depth == 1 ? 0.9f : 0.7f), grain);
+ 	}
+ 
+ 	// 0 on the outline of the ship, up to 3 well inside it
+diff --git a/core/src/com/mygdx/game/body/ShipStore.java b/core/src/com/mygdx/game/body/ShipStore.java
+index 9e54970..f61d20e 100644
+--- a/core/src/com/mygdx/game/body/ShipStore.java
++++ b/core/src/com/mygdx/game/body/ShipStore.java
+@@ -82,9 +82,15 @@ public class ShipStore
+ 	}
+ 
+ 	public PixelBody load(String name) throws IOException
++	{
++		return parse(name, Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8));
++	}
++
++	/** Reads the lines of a ship file; the name is only used in error messages. */
++	public static PixelBody parse(String name, List<String> lines) throws IOException
+ 	{
+ 		List<String> rows = new ArrayList<String>(), paint = new ArrayList<String>();
+-		for(String line : Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8))
++		for(String line : lines)
+ 		{
+ 			(line.startsWith("paint ") ? paint : rows).add(line);
+ 		}
+@@ -122,6 +128,15 @@ public class ShipStore
+ 		return ship;
+ 	}
+ 
++	/** Adds a ship file with this text, unless there is already one by that name. */
++	public void addIfMissing(String name, String text) throws IOException
++	{
++		if(!exists(name) && (folder.isDirectory() || folder.mkdirs()))
++		{
++			Files.write(file(name).toPath(), text.getBytes(StandardCharsets.UTF_8));
++		}
++	}
++
+ 	private File file(String name)
+ 	{
+ 		return new File(folder, name + EXTENSION);

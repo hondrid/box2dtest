@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
@@ -52,6 +53,15 @@ public class ScreenEditor extends ScreenBase
 		super(data);
 		g = (MainApp) getMainApp();
 		store = new ShipStore(new File(g.SaveDir, "Ships"));
+		try
+		{
+			// so the original ship can be loaded and changed
+			store.addIfMissing("shipSmall", Gdx.files.internal(ScreenField.DEFAULT_SHIP).readString("UTF-8"));
+		}
+		catch(IOException e)
+		{
+			Gdx.app.error("ScreenEditor", "Could not copy the starter ship", e);
+		}
 	}
 
 	@Override
@@ -249,6 +259,26 @@ public class ScreenEditor extends ScreenBase
 		g.changeScreen("DamageTest");
 	}
 
+	/** Makes this drawing the ship you fly, and goes flying. */
+	public void fly()
+	{
+		PixelBody ship = design();
+		if(ship == null)
+		{
+			status = "Draw something first.";
+			return;
+		}
+		try
+		{
+			new ShipStore(g.SaveDir).save(ScreenField.ACTIVE_SHIP, ship);
+			g.changeScreen("Field");
+		}
+		catch(IOException e)
+		{
+			status = "Could not save: " + e.getMessage();
+		}
+	}
+
 	private void refreshList()
 	{
 		shipList.clear();
@@ -270,7 +300,19 @@ public class ScreenEditor extends ScreenBase
 		ScreenUtils.clear(0, 0, 0, 1);
 		super.render(delta);
 		drawSwatches();
+		drawSizeGuide();
 		drawText();
+	}
+
+	// the middle 32 by 32 cells: the size of shipSmall.png and the asteroid art
+	private void drawSizeGuide()
+	{
+		com.badlogic.gdx.math.Rectangle r = canvas.getVRect();
+		g.shape.setProjectionMatrix(getCamera().combined);
+		g.shape.begin(ShapeType.Line);
+		g.shape.setColor(0.35f, 0.6f, 0.75f, 1);
+		g.shape.rect(r.x + r.width / 4, r.y + r.height / 4, r.width / 2, r.height / 2);
+		g.shape.end();
 	}
 
 	private void drawSwatches()
@@ -319,6 +361,8 @@ public class ScreenEditor extends ScreenBase
 				: "Editing parts. Left click places, right click erases.", 576, 1000);
 		font.draw(g.batch, "Brush size " + canvas.getBrush() + "   Mirror " + (canvas.isMirror() ? "on" : "off"), 280, 590);
 		font.draw(g.batch, status, 576, 150);
+		font.draw(g.batch, "FRONT >>", 1250, 975);
+		font.draw(g.batch, "Blue box: 32 x 32, the size of shipSmall", 576, 120);
 
 		// what it costs to build, and whether its parts would work
 		PixelBody ship = design();

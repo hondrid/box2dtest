@@ -32,6 +32,14 @@ public final class ShipSkin
 				return depth == 0 ? 0x3a1c1cff : 0x6e3434ff;
 			case LIFE_SUPPORT:
 				return depth == 0 ? 0x1c332cff : 0x3f6a5aff;
+			case ICE:
+				return rock(b, x, y, depth, 0x52707cff);
+			case CARBON:
+				return rock(b, x, y, depth, 0x2a2a2eff);
+			case SILICATE:
+				return rock(b, x, y, depth, 0x51241cff);
+			case IRON_NICKEL:
+				return rock(b, x, y, depth, 0x6a5450ff);
 			default:
 				int base = HULL[depth];
 				// light comes from above
@@ -39,6 +47,29 @@ public final class ShipSkin
 				int glow = reactorDistance(b, x, y);
 				return glow == 1 ? mix(base, 0x70709cff, 0.75f) : glow == 2 ? mix(base, 0x6c6c86ff, 0.45f) : base;
 		}
+	}
+
+	// like Asteroids.png: a pale rim, a dark mottled face and small craters
+	private static int rock(PixelBody b, int x, int y, int depth, int color)
+	{
+		int grain = (int) (AsteroidForge.corner(x, y, 17) * 20) - 10;
+		if(depth == 0)
+		{
+			// lit from the upper left
+			boolean lit = b.get(x, y + 1) == Material.EMPTY || b.get(x - 1, y) == Material.EMPTY;
+			return shade(mix(color, 0xabababff, lit ? 0.85f : 0.35f), grain);
+		}
+		// one crater to a patch, at a spot picked by the patch
+		int px = x / 7, py = y / 7;
+		if(AsteroidForge.corner(px, py, 5) < 0.7f)
+		{
+			int dx = x - (px * 7 + 2 + (int) (AsteroidForge.corner(px, py, 6) * 3));
+			int dy = y - (py * 7 + 2 + (int) (AsteroidForge.corner(px, py, 8) * 3));
+			int d = dx * dx + dy * dy;
+			if(d <= 2) return 0x120d0dff;
+			if(d <= 5 && dy < 0) return shade(color, 40);
+		}
+		return shade(mix(0x120d0dff, color, depth == 1 ? 0.9f : 0.7f), grain);
 	}
 
 	// 0 on the outline of the ship, up to 3 well inside it
@@ -81,9 +112,9 @@ public final class ShipSkin
 
 	private static int shade(int rgba, int amount)
 	{
-		int r = Math.min(255, (rgba >>> 24) + amount);
-		int g = Math.min(255, ((rgba >>> 16) & 255) + amount);
-		int b = Math.min(255, ((rgba >>> 8) & 255) + amount);
+		int r = Math.max(0, Math.min(255, (rgba >>> 24) + amount));
+		int g = Math.max(0, Math.min(255, ((rgba >>> 16) & 255) + amount));
+		int b = Math.max(0, Math.min(255, ((rgba >>> 8) & 255) + amount));
 		return r << 24 | g << 16 | b << 8 | 255;
 	}
 

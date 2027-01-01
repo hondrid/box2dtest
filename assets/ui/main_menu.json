@@ -8,7 +8,8 @@
       { "type": "uiButton", "label": "Settings", "action": "openSettings", "bordered": true, "VRect": { "xs": "896", "ys": "492", "ws": "128", "hs": "32" } },
       { "type": "uiButton", "label": "Exit!", "action": "exitApp", "bordered": true, "VRect": { "xs": "896", "ys": "460", "ws": "128", "hs": "32" } },
       { "type": "uiButton", "label": "Editor", "action": "openEditor", "bordered": true, "VRect": { "xs": "896", "ys": "428", "ws": "128", "hs": "32" } },
-      { "type": "uiButton", "label": "Damage Test", "action": "openDamageTest", "bordered": true, "VRect": { "xs": "896", "ys": "396", "ws": "128", "hs": "32" } }
+      { "type": "uiButton", "label": "Damage Test", "action": "openDamageTest", "bordered": true, "VRect": { "xs": "896", "ys": "396", "ws": "128", "hs": "32" } },
+      { "type": "uiButton", "label": "Asteroid Field", "action": "openField", "bordered": true, "VRect": { "xs": "896", "ys": "364", "ws": "128", "hs": "32" } }
     ]
   }
 }

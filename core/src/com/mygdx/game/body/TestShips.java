@@ -26,7 +26,8 @@ public final class TestShips
 		fill(s, 2, 30, 3, 10, Material.WEAPON);
 		fill(s, 44, 30, 3, 10, Material.WEAPON);
 		s.recenter();
-		return s;
+		// drawn nose up above; the front of a ship is to the right
+		return s.rotatedClockwise();
 	}
 
 	private static void fill(PixelBody s, int x, int y, int w, int h, Material m)

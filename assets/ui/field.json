@@ -1,0 +1,10 @@
+{
+  "screen": "Field",
+  "ui": {
+    "type": "uiPanel",
+    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+    "subs": [
+      { "type": "uiButton", "label": "Back", "action": "goBack", "bordered": true, "VRect": { "xs": "856", "ys": "48", "ws": "96", "hs": "32" } }
+    ]
+  }
+}

@@ -48,6 +48,9 @@ public class ActionRegistry
 		registerAction("saveDesign", () -> MA.eScreen.save());
 		registerAction("loadDesign", () -> MA.eScreen.loadSelected());
 		registerAction("toggleLayer", () -> MA.eScreen.setPainting(!MA.eScreen.getCanvas().isTinting()));
+		registerAction("rotateDesign", () -> MA.eScreen.getCanvas().rotate());
+		registerAction("flyDesign", () -> MA.eScreen.fly());
+		registerAction("openField", () -> MA.changeScreen("Field"));
 		registerAction("testDesign", () -> MA.eScreen.test());
 	}
 

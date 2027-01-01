@@ -18,6 +18,10 @@ import com.mygdx.game.body.TestShips;
 public class ScreenDamageTest extends ScreenBase
 {
 	private static final float BLAST_RADIUS = 3f; // cells
+	private static final float MAGNIFY = 7f;
+
+	private final com.badlogic.gdx.graphics.OrthographicCamera view =
+			new com.badlogic.gdx.graphics.OrthographicCamera(MainApp.rwidth, MainApp.rheight);
 
 	private final MainApp g;
 	private final ArrayList<PixelBody> bodies = new ArrayList<PixelBody>();
@@ -29,6 +33,8 @@ public class ScreenDamageTest extends ScreenBase
 	{
 		super(data);
 		g = (MainApp) getMainApp();
+		view.zoom = 1f / MAGNIFY; // centered on 0,0, where the ship is placed
+		view.update();
 	}
 
 	public void setDesign(PixelBody design)
@@ -43,7 +49,7 @@ public class ScreenDamageTest extends ScreenBase
 		views.clear();
 		bodies.clear();
 		ship = design == null ? TestShips.fighter() : design.copy();
-		ship.place(MainApp.rwidth / 2f, MainApp.rheight / 2f);
+		ship.place(0, 0);
 		add(ship);
 	}
 
@@ -86,8 +92,8 @@ public class ScreenDamageTest extends ScreenBase
 				{
 					float dx = p.x - x, dy = p.y - y;
 					float length = Math.max(1f, (float) Math.sqrt(dx * dx + dy * dy));
-					p.vx += dx / length * 40f;
-					p.vy += dy / length * 40f;
+					p.vx += dx / length * 6f;
+					p.vy += dy / length * 6f;
 					p.spin += MathUtils.random(-0.6f, 0.6f);
 				}
 				add(p);
@@ -100,6 +106,7 @@ public class ScreenDamageTest extends ScreenBase
 		return p.count(Material.REACTOR) * 10000 + p.size();
 	}
 
+	public com.badlogic.gdx.graphics.OrthographicCamera getView() { return view; }
 	public PixelBody getShip()            { return ship; }
 	public List<PixelBody> getBodies()    { return bodies; }
 
@@ -111,13 +118,16 @@ public class ScreenDamageTest extends ScreenBase
 			resetShip();
 		}
 		ScreenUtils.clear(0, 0, 0, 1);
-		g.batch.setProjectionMatrix(getCamera().combined);
+		g.batch.setProjectionMatrix(view.combined);
 		g.batch.begin();
 		for(int i = 0; i < bodies.size(); i++)
 		{
 			bodies.get(i).update(Math.min(Gdx.graphics.getDeltaTime(), 0.05f));
 			views.get(i).draw(g.batch);
 		}
+		g.batch.end();
+		g.batch.setProjectionMatrix(getCamera().combined);
+		g.batch.begin();
 		drawStatus();
 		g.batch.end();
 		super.render(delta);

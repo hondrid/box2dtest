@@ -97,6 +97,24 @@ public class uiDrawPanel extends uiPanel
 		Arrays.fill(tints, 0);
 	}
 
+	/** Turns a square drawing a quarter turn clockwise. */
+	public void rotate()
+	{
+		byte[] turnedCells = new byte[cells.length];
+		int[] turnedTints = new int[tints.length];
+		for(int y = 0; y < rows; y++)
+		{
+			for(int x = 0; x < cols; x++)
+			{
+				int to = (cols - 1 - x) * cols + y;
+				turnedCells[to] = cells[y * cols + x];
+				turnedTints[to] = tints[y * cols + x];
+			}
+		}
+		cells = turnedCells;
+		tints = turnedTints;
+	}
+
 	/** The column under a screen x position. */
 	public int columnAt(float x)  { return (int) Math.floor((x - VRect.x) / (VRect.width / cols)); }
 	public int rowAt(float y)     { return (int) Math.floor((y - VRect.y) / (VRect.height / rows)); }
@@ -121,7 +139,7 @@ public class uiDrawPanel extends uiPanel
 				apply(cx, cy, value);
 				if(mirror)
 				{
-					apply(cols - 1 - cx, cy, value);
+					apply(cx, rows - 1 - cy, value);
 				}
 			}
 		}
@@ -182,7 +200,7 @@ public class uiDrawPanel extends uiPanel
 		if(mirror)
 		{
 			g.shape.setColor(MIDDLE);
-			g.shape.line(VRect.x + VRect.width / 2, VRect.y, VRect.x + VRect.width / 2, VRect.y + VRect.height);
+			g.shape.line(VRect.x, VRect.y + VRect.height / 2, VRect.x + VRect.width, VRect.y + VRect.height / 2);
 		}
 		g.shape.setColor(uiColor);
 		g.shape.rect(VRect.x, VRect.y, VRect.width, VRect.height);

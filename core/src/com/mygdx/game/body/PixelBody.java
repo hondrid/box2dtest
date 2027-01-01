@@ -9,8 +9,8 @@ import java.util.List;
  */
 public class PixelBody
 {
-	/** World units along one side of a cell. */
-	public static final float CELL = 8f;
+	/** World units along one side of a cell: one pixel, like the rest of the game's art. */
+	public static final float CELL = 1f;
 
 	public final int width, height;
 	private final byte[] cells;
@@ -203,6 +203,87 @@ public class PixelBody
 		c.size = size;
 		c.recenter();
 		return c;
+	}
+
+	/** A point in this body's cell coordinates, as a world position. */
+	public float[] toWorld(float cellX, float cellY)
+	{
+		float dx = (cellX - comX) * CELL, dy = (cellY - comY) * CELL;
+		float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
+		return new float[] { x + dx * cos - dy * sin, y + dx * sin + dy * cos };
+	}
+
+	public Material materialAtWorld(float worldX, float worldY)
+	{
+		float dx = worldX - x, dy = worldY - y;
+		float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
+		return get((int) Math.floor((dx * cos + dy * sin) / CELL + comX),
+				(int) Math.floor((-dx * sin + dy * cos) / CELL + comY));
+	}
+
+	/** Distance from the center of mass that is sure to cover every pixel. */
+	public float reach()
+	{
+		return (float) Math.hypot(Math.max(comX, width - comX), Math.max(comY, height - comY)) * CELL;
+	}
+
+	/** Whether any of this body's outline pixels is inside a pixel of the other. */
+	public boolean overlaps(PixelBody other)
+	{
+		float most = reach() + other.reach();
+		if((x - other.x) * (x - other.x) + (y - other.y) * (y - other.y) > most * most)
+		{
+			return false;
+		}
+		for(int cy = 0; cy < height; cy++)
+		{
+			for(int cx = 0; cx < width; cx++)
+			{
+				if(get(cx, cy) == Material.EMPTY || (get(cx - 1, cy) != Material.EMPTY && get(cx + 1, cy) != Material.EMPTY
+						&& get(cx, cy - 1) != Material.EMPTY && get(cx, cy + 1) != Material.EMPTY))
+				{
+					continue;
+				}
+				float[] p = toWorld(cx + 0.5f, cy + 0.5f);
+				if(other.materialAtWorld(p[0], p[1]) != Material.EMPTY) return true;
+			}
+		}
+		return false;
+	}
+
+	/** For each working part of this material, a spot in cell coordinates just in front (+x) of it. */
+	public List<float[]> muzzles(Material m)
+	{
+		List<float[]> spots = new ArrayList<float[]>();
+		for(int[] group : groups(m))
+		{
+			if(group.length < m.minPart) continue;
+			int front = 0;
+			float ySum = 0;
+			for(int i : group)
+			{
+				front = Math.max(front, i % width);
+				ySum += i / width + 0.5f;
+			}
+			spots.add(new float[] { front + 2f, ySum / group.length });
+		}
+		return spots;
+	}
+
+	/** A copy turned a quarter turn, so what pointed up points right. */
+	public PixelBody rotatedClockwise()
+	{
+		PixelBody r = new PixelBody(height, width);
+		for(int cy = 0; cy < height; cy++)
+		{
+			for(int cx = 0; cx < width; cx++)
+			{
+				r.set(cy, width - 1 - cx, get(cx, cy));
+				r.setPaint(cy, width - 1 - cx, getPaint(cx, cy));
+			}
+		}
+		r.recenter();
+		return r;
 	}
 
 	/** How many parts of this material are big enough to work. */
