@@ -1,4 +1,6 @@
-package com.mygdx.game;
+package Main.ApothecaryGuide.SimpleUIPack;
+
+import java.util.ArrayList;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
@@ -6,35 +8,55 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 
+import Main.ApothecaryGuide.MainApp;
+import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiTextFieldDef;
+
 public class uiTextField extends uiButton
 {
 	private boolean set;
 	private String initLabel, label;
 	private BitmapFont font;
 	private boolean labelUpdate = false;
+	private int checks = 0;
 	
-	public uiTextField(float x, float y, float w, float h, String s) 
+	public uiTextField(float x, float y, float w, float h, String s, ArrayList<Object> data) 
 	{
-		super(x, y, w, h);
-		this.type = 4;
+		super(x, y, w, h, data);
+		this.type = ui.TextField;
 		label = s;
 		initLabel = s;
 		setToggable(true);
 	}
 	
-	public uiTextField(float x, float y, float w, float h, String s, boolean b)
+	public uiTextField(float x, float y, float w, float h, String s, boolean b, ArrayList<Object> data)
 	{
-		super(x,y,w,h,b);
-		this.type = 4;
+		super(x, y, w, h, b, data);
+		this.type = ui.TextField;
 		label = s;
 		initLabel = s;
 		setToggable(true);
 	}
 	@Override
-	public void draw(MainApp g, OrthographicCamera cam)
+	public void draw()
 	{
+		MainApp g;
+		OrthographicCamera cam;
+		if(Parent!=null)
+		{
+			g = (MainApp) Parent.GetApp()[0];
+			cam = (OrthographicCamera) Parent.GetApp()[1];
+			uiColor = g.getUiColor();
+		}
+		else
+		{
+			g = getMainApp();
+			cam = getCamera();
+			uiColor = g.getUiColor();
+		}
 		if(first)
 		{
+			
 			font = g.getFont();
 			setLayout(font,label);
 			first = false;
@@ -48,7 +70,7 @@ public class uiTextField extends uiButton
 		
 		if(!clicked&&!hovering)
 		{
-			if(!set||label.length()==0)
+			if(!isSet()||label.length()==0)
 			{
 				label = initLabel;
 				setLayout(font,label);
@@ -58,7 +80,7 @@ public class uiTextField extends uiButton
 		}
 		else if(!clicked&&hovering)
 		{
-			if(!set||label.length()==0)
+			if(!isSet()||label.length()==0)
 			{
 				label = initLabel;
 				setLayout(font,label);
@@ -68,7 +90,7 @@ public class uiTextField extends uiButton
 		}
 		else if(clicked&&!hovering)
 		{
-			if(!set)
+			if(!isSet())
 			{
 				label = "";
 				setLayout(font,label);
@@ -78,7 +100,7 @@ public class uiTextField extends uiButton
 		}
 		else if(clicked&&hovering)
 		{
-			if(!set)
+			if(!isSet())
 			{
 				label = "";
 				setLayout(font,label);
@@ -100,16 +122,16 @@ public class uiTextField extends uiButton
 		
 		g.batch.begin();
 			g.batch.draw(getRegion(),VRect.getX(), VRect.getY(), VRect.getWidth(), VRect.getHeight());
-			if(!set)
+			if(!isSet())
 			{
 				font.setColor(Color.GRAY);
 			}
 			else
 			{
-				font.setColor(Color.CYAN);
+				font.setColor(uiColor);
 			}
 			font.getData().setScale(fontScale,fontScale);
-			font.draw(g.batch,label,(VRect.getX()+VRect.getWidth()/2)-fontScale*layout.width/2,VRect.getY()+VRect.getHeight()/2+10*fontScale);
+			font.draw(g.batch,label,(VRect.getX()+VRect.getWidth()/2)-fontScale*layout.width/2,VRect.getY()+VRect.getHeight()/2+12*fontScale);
 			font.getData().setScale(1f,1f);
 			font.setColor(uiColor);
 		g.batch.end();
@@ -123,12 +145,12 @@ public class uiTextField extends uiButton
 			{
 				labelUpdate = true;
 			}
-			set = true;
+			setSet(true);
 			label = s;
 		}
 		else
 		{
-			set = false;
+			setSet(false);
 			label = initLabel;
 		}
 	}
@@ -151,6 +173,29 @@ public class uiTextField extends uiButton
 	public void reset() 
 	{
 		label = initLabel;
-		set = false;
+		setSet(false);
 	}
+
+	public boolean isSet()
+	{
+		return set;
+	}
+
+	public void setSet(boolean set)
+	{
+		this.set = set;
+	}
+	
+	@Override
+	public void configure(uiBaseDefinition def)
+	{
+		uiTextFieldDef d = (uiTextFieldDef) def;
+		uiTextField e = this;
+		e.setSet(d.set);
+		if(d.initLabel!=null)
+		{
+			e.setLabel(d.initLabel);
+		}
+	}
+	
 }

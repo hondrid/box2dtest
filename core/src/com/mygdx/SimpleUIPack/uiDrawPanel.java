@@ -1,9 +1,16 @@
-package com.mygdx.game;
+package Main.ApothecaryGuide.SimpleUIPack;
+
+
+import java.util.ArrayList;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Rectangle;
+
+import Main.ApothecaryGuide.MainApp;
+import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
 
 public class uiDrawPanel extends uiPanel
 {
@@ -13,18 +20,18 @@ public class uiDrawPanel extends uiPanel
 	private boolean drawable = true;
 	private float px, py;
 	
-	public uiDrawPanel(float x, float y)
+	public uiDrawPanel(float x, float y, ArrayList<Object> data)
 	{
-		super(x,y,258,258);
+		super(new Rectangle(x,y,258,258),data);
 		curC = new Color(1,1,1,1);
-		this.type = 9;
+		this.type = ui.DrawPanel;
 		pmh = new TexturePixmapHandler();
 		px = x;
 		py = y;
 		pmh.newUIPixmap(x, y);
-		zoomSlider = new uiSlider(x-136,y,1,4);
-		xSlider = new uiSlider(x+128,y-136,0,128);
-		ySlider = new uiSlider(x+160,y,0,128);
+		zoomSlider = new uiSlider(x-136,y,1,4,data);
+		xSlider = new uiSlider(x+128,y-136,0,128,data);
+		ySlider = new uiSlider(x+160,y,0,128,data);
 		
 		zoomSlider.startMin();
 		ySlider.startMin();
@@ -36,13 +43,17 @@ public class uiDrawPanel extends uiPanel
 		this.add(ySlider);
 		this.add(zoomSlider);
 	}
+	
 	public void redraw()
 	{
 		pmh.newUIPixmap(px, py);
 	}
+	
 	@Override
-	public void draw(MainApp g, OrthographicCamera cam)
+	public void draw()
 	{
+		MainApp g = getMainApp();
+		OrthographicCamera cam = getCamera();
 		if(zoomSlider.clicked)
 		{
 			setZoom(zoomSlider.getValue());
@@ -60,9 +71,9 @@ public class uiDrawPanel extends uiPanel
 		{
 			pmh.drawPixel(getLocX()-pmh.getTX(), getLocY()-pmh.getTY(), uiColor);
 		}
-		zoomSlider.draw(g,cam);
-		xSlider.draw(g,cam);
-		ySlider.draw(g,cam);
+		zoomSlider.draw();
+		xSlider.draw();
+		ySlider.draw();
 		g.shape.setProjectionMatrix(cam.combined);
 		g.shape.begin(ShapeType.Line);
 			Gdx.gl.glLineWidth(1);
@@ -110,5 +121,11 @@ public class uiDrawPanel extends uiPanel
 		{
 			drawable = true;
 		}
+	}
+	
+	@Override
+	public void configure(uiBaseDefinition def)
+	{
+		
 	}
 }

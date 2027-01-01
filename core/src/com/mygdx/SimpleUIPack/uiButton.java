@@ -1,4 +1,6 @@
-package com.mygdx.game;
+package Main.ApothecaryGuide.SimpleUIPack;
+
+import java.util.ArrayList;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -6,50 +8,80 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.math.Rectangle;
+
+import Main.ApothecaryGuide.MainApp;
+import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import Main.ApothecaryGuide.SimpleUIPack.JSONDefinitions.uiButtonDef;
 public class uiButton extends uiBase
 {
 	public String label = "";
 	public BitmapFont font;
 	private boolean bordered = false, labeled = true;
 	public GlyphLayout layout;
-	public float fontScale = 1f;
+	public float fontScale = MA.getFont().getData().scaleX;
 	
-	public uiButton(float x, float y, float w, float h) 
+	public uiButton(Rectangle r, ArrayList<Object> data)
 	{
-		super(x,y,w,h);
-		this.type = 1;
+		super(r,data);
+		this.type = ui.Button;
 		layout = new GlyphLayout();
+		focusable = true;
 	}
 	
-	public uiButton(float x, float y, float w, float h, boolean b)
+	public uiButton(Rectangle r, boolean b, ArrayList<Object> data)
 	{
-		super(x,y,w,h);
-		this.type = 1;
+		super(r,data);
+		this.type = ui.Button;
+		layout = new GlyphLayout();
+		focusable = true;
+		bordered = b;
+	}
+	
+	public uiButton(float x, float y, float w, float h, ArrayList<Object> data)
+	{
+		super(new Rectangle(x,y,w,h),data);
+		this.type = ui.Button;
+		layout = new GlyphLayout();
+		focusable = true;
+	}
+	public uiButton(float x, float y, float w, float h, boolean b, ArrayList<Object> data)
+	{
+		super(new Rectangle(x,y,w,h),data);
+		this.type = ui.Button;
 		bordered = b;
 		layout = new GlyphLayout();
+		focusable = true;
 	}
-	
-	public uiButton(float x, float y, float w, float h, String s, boolean b)
+	public uiButton(float x, float y, float w, float h, String s, boolean b, ArrayList<Object> data)
 	{
-		super(x,y,w,h);
-		this.type = 1;
+		super(new Rectangle(x,y,w,h),data);
+		this.type = ui.Button;
 		bordered = b;
 		label = s;
 		layout = new GlyphLayout();
+		focusable = true;
 	}
 	
-	public uiButton(int x, int y, int w, int h, String s)
+	public uiButton(int x, int y, int w, int h, String s, ArrayList<Object> data)
 	{
-		super(x,y,w,h);
-		this.type = 1;
+		super(new Rectangle(x,y,w,h),data);
+		this.type = ui.Button;
 		bordered = false;
 		label = s;
 		layout = new GlyphLayout();
+		focusable = true;
 	}
+	
 	@Override
-	public void draw(MainApp g, OrthographicCamera cam)
+	public void draw()
 	{
-		super.draw(g, cam);
+		MainApp g;
+		OrthographicCamera cam;
+		g = getMainApp();
+		cam = getCamera();
+		uiColor = g.getUiColor();
+
 		if(first)
 		{
 			font = g.getFont();
@@ -57,7 +89,7 @@ public class uiButton extends uiBase
 			first = false;
 		}
 		
-		if(bordered)
+		if(getBordered())
 		{
 			if(!clicked&&!hovering)
 			{
@@ -66,8 +98,8 @@ public class uiButton extends uiBase
 			}
 			else if(!clicked&&hovering)
 			{
-				g.shape.setColor(uiColor);
-				font.setColor(uiColor);
+				g.shape.setColor(uiColorH);
+				font.setColor(uiColorH);
 			}
 			else if(clicked&&!hovering)
 			{
@@ -83,12 +115,19 @@ public class uiButton extends uiBase
 			g.shape.setProjectionMatrix(cam.combined);
 			g.shape.begin(ShapeType.Line);
 				Gdx.gl.glLineWidth(1);
-				g.shape.rect(VRect.getX(),VRect.getY(),VRect.getWidth(),VRect.getHeight());
+				g.shape.rect(VRect);
 			g.shape.end();
 			
 			g.batch.begin();
 				font.getData().setScale(fontScale, fontScale);
-				font.draw(g.batch,label,(VRect.getX()+VRect.getWidth()/2)-fontScale*layout.width/2,(VRect.getY()+VRect.getHeight()/2)+fontScale*10);
+				if(type!=ui.Checkbox)
+				{
+					font.draw(g.batch,label,(VRect.getX()+VRect.getWidth()/2)-fontScale*layout.width/2, (VRect.getY()+VRect.getHeight()/2)+fontScale*10);
+				}
+				else
+				{
+					font.draw(g.batch, label, VRect.getX()+4, VRect.getY()+VRect.getHeight()-fontScale*layout.height/2+4);
+				}
 				font.getData().setScale(1f,1f);
 			g.batch.end();
 		}
@@ -101,11 +140,13 @@ public class uiButton extends uiBase
 				font.getData().setScale(1f,1f);
 			g.batch.end();
 		}
+		super.draw();
 	}
-
+	
 	public void setLabel(String s)
 	{
 		label = s;
+		draw();
 	}
 	
 	public String getLabel()
@@ -167,8 +208,38 @@ public class uiButton extends uiBase
 		first = true;
 	}
 	
+	public boolean getBordered()
+	{
+		return bordered;
+	}
+	
+	public void setBordered(boolean b)
+	{
+		bordered = b;	
+	}
+	
+	public void setWaitTime(int waitTime)
+	{
+		
+	}
+	
+	@Override
+	public void configure(uiBaseDefinition def)
+	{
+		uiButtonDef d = (uiButtonDef) def;
+		uiButton b = this;
+		b.setFocusable(true);
+		b.setBordered(d.bordered);
+		if(d.label!=null) {b.setLabel(d.label);}
+		if(d.action!=null)
+		{
+			b.setAction(d.action);
+		}
+	}
+	
 	public void dispose()
 	{
 		this.dispose();
 	}
+
 }
