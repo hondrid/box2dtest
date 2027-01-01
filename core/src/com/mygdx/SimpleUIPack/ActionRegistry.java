@@ -33,8 +33,21 @@ public class ActionRegistry
 		registerAction("saveAndMenu", () -> MA.gScreen.saveAndQuitToMenu());
 		registerAction("saveAndExit", () -> MA.gScreen.saveAndExit());
 		registerAction("goBack", () -> MA.goBackAScreen());
-		registerAction("openDamageTest", () -> MA.changeScreen("DamageTest"));
+		registerAction("openDamageTest", () -> { MA.dScreen.setDesign(null); MA.changeScreen("DamageTest"); });
 		registerAction("resetDamageTest", () -> MA.dScreen.resetShip());
+		registerAction("paintHull", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.HULL));
+		registerAction("paintReactor", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.REACTOR));
+		registerAction("paintEngine", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.ENGINE));
+		registerAction("paintWeapon", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.WEAPON));
+		registerAction("paintLifeSupport", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.LIFE_SUPPORT));
+		registerAction("paintErase", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.EMPTY));
+		registerAction("brushSmaller", () -> MA.eScreen.getCanvas().setBrush(MA.eScreen.getCanvas().getBrush() - 1));
+		registerAction("brushBigger", () -> MA.eScreen.getCanvas().setBrush(MA.eScreen.getCanvas().getBrush() + 1));
+		registerAction("toggleMirror", () -> MA.eScreen.getCanvas().setMirror(!MA.eScreen.getCanvas().isMirror()));
+		registerAction("clearDesign", () -> MA.eScreen.getCanvas().clear());
+		registerAction("saveDesign", () -> MA.eScreen.save());
+		registerAction("loadDesign", () -> MA.eScreen.loadSelected());
+		registerAction("testDesign", () -> MA.eScreen.test());
 	}
 
 	public void registerAction(String name, Runnable r)

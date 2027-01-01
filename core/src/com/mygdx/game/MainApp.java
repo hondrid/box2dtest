@@ -140,6 +140,8 @@ public class MainApp extends Game
 				? new InputProcessorGame((ScreenGame) screen)
 				: screen instanceof ScreenDamageTest
 				? new InputProcessorDamageTest((ScreenDamageTest) screen)
+				: screen instanceof ScreenEditor
+				? new InputProcessorEditor((ScreenEditor) screen)
 				: new InputProcessorBase(screen));
 		return screen;
 	}

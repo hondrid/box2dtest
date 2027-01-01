@@ -1,0 +1,922 @@
+diff --git a/assets/ui/damage_test.json b/assets/ui/damage_test.json
+index 5c811f8..fbd8e5e 100644
+--- a/assets/ui/damage_test.json
++++ b/assets/ui/damage_test.json
+@@ -4,7 +4,7 @@
+     "type": "uiPanel",
+     "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+     "subs": [
+-      { "type": "uiButton", "label": "Back", "action": "openMainMenu", "bordered": true, "VRect": { "xs": "856", "ys": "48", "ws": "96", "hs": "32" } },
++      { "type": "uiButton", "label": "Back", "action": "goBack", "bordered": true, "VRect": { "xs": "856", "ys": "48", "ws": "96", "hs": "32" } },
+       { "type": "uiButton", "label": "Reset", "action": "resetDamageTest", "bordered": true, "VRect": { "xs": "968", "ys": "48", "ws": "96", "hs": "32" } }
+     ]
+   }
+diff --git a/assets/ui/editor.json b/assets/ui/editor.json
+index 4f6a3bc..c62c6b1 100644
+--- a/assets/ui/editor.json
++++ b/assets/ui/editor.json
+@@ -4,9 +4,23 @@
+     "type": "uiPanel",
+     "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+     "subs": [
+-      { "type": "uiButton", "label": "Back", "action": "openMainMenu", "bordered": true, "VRect": { "xs": "928", "ys": "48", "ws": "64", "hs": "24" } },
+-      { "type": "uiButton", "label": "Export", "action": "exportShip", "bordered": true, "VRect": { "xs": "928", "ys": "80", "ws": "64", "hs": "24" } },
+-      { "type": "uiDrawPanel", "id": "canvas", "VRect": { "xs": "831", "ys": "411", "ws": "258", "hs": "258" } }
++      {"type": "uiDrawPanel", "id": "canvas", "VRect": {"xs": "576", "ys": "176", "ws": "768", "hs": "768"}},
++      {"type": "uiButton", "label": "Hull", "action": "paintHull", "bordered": true, "VRect": {"xs": "328", "ys": "900", "ws": "200", "hs": "32"}},
++      {"type": "uiButton", "label": "Reactor", "action": "paintReactor", "bordered": true, "VRect": {"xs": "328", "ys": "852", "ws": "200", "hs": "32"}},
++      {"type": "uiButton", "label": "Engine", "action": "paintEngine", "bordered": true, "VRect": {"xs": "328", "ys": "804", "ws": "200", "hs": "32"}},
++      {"type": "uiButton", "label": "Weapon", "action": "paintWeapon", "bordered": true, "VRect": {"xs": "328", "ys": "756", "ws": "200", "hs": "32"}},
++      {"type": "uiButton", "label": "Life support", "action": "paintLifeSupport", "bordered": true, "VRect": {"xs": "328", "ys": "708", "ws": "200", "hs": "32"}},
++      {"type": "uiButton", "label": "Eraser", "action": "paintErase", "bordered": true, "VRect": {"xs": "328", "ys": "660", "ws": "200", "hs": "32"}},
++      {"type": "uiButton", "label": "Brush -", "action": "brushSmaller", "bordered": true, "VRect": {"xs": "280", "ys": "520", "ws": "120", "hs": "32"}},
++      {"type": "uiButton", "label": "Brush +", "action": "brushBigger", "bordered": true, "VRect": {"xs": "408", "ys": "520", "ws": "120", "hs": "32"}},
++      {"type": "uiButton", "label": "Mirror", "action": "toggleMirror", "bordered": true, "VRect": {"xs": "280", "ys": "480", "ws": "248", "hs": "32"}},
++      {"type": "uiButton", "label": "Clear", "action": "clearDesign", "bordered": true, "VRect": {"xs": "280", "ys": "420", "ws": "248", "hs": "32"}},
++      {"type": "uiTextField", "id": "shipName", "VRect": {"xs": "1400", "ys": "912", "ws": "300", "hs": "32"}, "initLabel": "Ship name"},
++      {"type": "uiButton", "label": "Save", "action": "saveDesign", "bordered": true, "VRect": {"xs": "1400", "ys": "864", "ws": "300", "hs": "32"}},
++      {"type": "uiScrollPanel", "id": "ships", "VRect": {"xs": "1400", "ys": "520", "ws": "300", "hs": "320"}, "bordered": true},
++      {"type": "uiButton", "label": "Load", "action": "loadDesign", "bordered": true, "VRect": {"xs": "1400", "ys": "476", "ws": "144", "hs": "32"}},
++      {"type": "uiButton", "label": "Test", "action": "testDesign", "bordered": true, "VRect": {"xs": "1556", "ys": "476", "ws": "144", "hs": "32"}},
++      {"type": "uiButton", "label": "Back", "action": "goBack", "bordered": true, "VRect": {"xs": "896", "ys": "80", "ws": "128", "hs": "32"}}
+     ]
+   }
+ }
+diff --git a/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java b/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
+index 4b8e642..bda623d 100644
+--- a/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
++++ b/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
+@@ -33,8 +33,21 @@ public class ActionRegistry
+ 		registerAction("saveAndMenu", () -> MA.gScreen.saveAndQuitToMenu());
+ 		registerAction("saveAndExit", () -> MA.gScreen.saveAndExit());
+ 		registerAction("goBack", () -> MA.goBackAScreen());
+-		registerAction("openDamageTest", () -> MA.changeScreen("DamageTest"));
++		registerAction("openDamageTest", () -> { MA.dScreen.setDesign(null); MA.changeScreen("DamageTest"); });
+ 		registerAction("resetDamageTest", () -> MA.dScreen.resetShip());
++		registerAction("paintHull", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.HULL));
++		registerAction("paintReactor", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.REACTOR));
++		registerAction("paintEngine", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.ENGINE));
++		registerAction("paintWeapon", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.WEAPON));
++		registerAction("paintLifeSupport", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.LIFE_SUPPORT));
++		registerAction("paintErase", () -> MA.eScreen.setBrushMaterial(com.mygdx.game.body.Material.EMPTY));
++		registerAction("brushSmaller", () -> MA.eScreen.getCanvas().setBrush(MA.eScreen.getCanvas().getBrush() - 1));
++		registerAction("brushBigger", () -> MA.eScreen.getCanvas().setBrush(MA.eScreen.getCanvas().getBrush() + 1));
++		registerAction("toggleMirror", () -> MA.eScreen.getCanvas().setMirror(!MA.eScreen.getCanvas().isMirror()));
++		registerAction("clearDesign", () -> MA.eScreen.getCanvas().clear());
++		registerAction("saveDesign", () -> MA.eScreen.save());
++		registerAction("loadDesign", () -> MA.eScreen.loadSelected());
++		registerAction("testDesign", () -> MA.eScreen.test());
+ 	}
+ 
+ 	public void registerAction(String name, Runnable r)
+diff --git a/core/src/com/mygdx/SimpleUIPack/uiDrawPanel.java b/core/src/com/mygdx/SimpleUIPack/uiDrawPanel.java
+index cef213b..7558c11 100644
+--- a/core/src/com/mygdx/SimpleUIPack/uiDrawPanel.java
++++ b/core/src/com/mygdx/SimpleUIPack/uiDrawPanel.java
+@@ -1,171 +1,149 @@
+ package com.mygdx.SimpleUIPack;
+ 
+-
+ import java.util.ArrayList;
++import java.util.Arrays;
+ 
+-import com.badlogic.gdx.Gdx;
+ import com.badlogic.gdx.graphics.Color;
+-import com.badlogic.gdx.graphics.OrthographicCamera;
+ import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+ import com.badlogic.gdx.math.Rectangle;
+-
+-import com.mygdx.game.MainApp;
+ import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
++import com.mygdx.game.MainApp;
+ 
++/**
++ * A grid you paint on. Each cell holds a palette index (0 = empty), and the palette says what color
++ * to draw it, so the panel knows nothing about what the indexes mean. Cell (0,0) is the bottom left.
++ * The screen that owns the panel passes the mouse to it.
++ */
+ public class uiDrawPanel extends uiPanel
+ {
+-	TexturePixmapHandler pmh;
+-	private Color curC;
+-	private uiSlider zoomSlider, xSlider, ySlider;
+-	private boolean drawable = true;
+-	private float px, py;
+-	
++	private static final Color GRID = new Color(1, 1, 1, 0.07f);
++	private static final Color MIDDLE = new Color(1, 1, 1, 0.25f);
++
++	private int cols = 64, rows = 64;
++	private byte[] cells = new byte[cols * rows];
++	private Color[] palette = new Color[] { Color.CLEAR, Color.WHITE };
++	private int brush = 1;
++	private boolean mirror = false;
++
+ 	public uiDrawPanel(Rectangle r, ArrayList<Object> data)
+ 	{
+-		this(r.x, r.y, data);
++		super(r, data);
++		this.type = ui.DrawPanel;
+ 	}
+-	
+-	public uiDrawPanel(float x, float y, ArrayList<Object> data)
++
++	public void setGrid(int cols, int rows)
+ 	{
+-		super(new Rectangle(x,y,258,258),data);
+-		curC = new Color(1,1,1,1);
+-		this.type = ui.DrawPanel;
+-		pmh = new TexturePixmapHandler();
+-		px = x;
+-		py = y;
+-		pmh.newUIPixmap(x, y);
+-		zoomSlider = new uiSlider(x-40,y,1,4,data);
+-		xSlider = new uiSlider(x+97,y-40,0,128,data);
+-		ySlider = new uiSlider(x+282,y,0,128,data);
+-		
+-		zoomSlider.startMin();
+-		ySlider.startMin();
+-		
+-		xSlider.horizontal();
+-		xSlider.startMin();
+-		
+-		subs.add(xSlider);
+-		xSlider.setParent(this);
+-		subs.add(ySlider);
+-		ySlider.setParent(this);
+-		subs.add(zoomSlider);
+-		zoomSlider.setParent(this);
++		this.cols = cols;
++		this.rows = rows;
++		cells = new byte[cols * rows];
+ 	}
+-	
+-	public void redraw()
++
++	public void setPalette(Color[] palette)  { this.palette = palette; }
++	public int cols()                        { return cols; }
++	public int rows()                        { return rows; }
++	public int getBrush()                    { return brush; }
++	public void setBrush(int b)              { brush = Math.max(1, Math.min(7, b)); }
++	public boolean isMirror()                { return mirror; }
++	public void setMirror(boolean m)         { mirror = m; }
++
++	public int getCell(int x, int y)
+ 	{
+-		pmh.newUIPixmap(px, py);
++		return cells[y * cols + x];
+ 	}
+-	
+-	@Override
+-	public void draw()
++
++	public void setCell(int x, int y, int value)
+ 	{
+-		MainApp g = getMainApp();
+-		OrthographicCamera cam = getCamera();
+-		if(zoomSlider.clicked)
+-		{
+-			setZoom(zoomSlider.getValue());
+-		}
+-		if(xSlider.clicked)
++		if(x >= 0 && y >= 0 && x < cols && y < rows)
+ 		{
+-			pmh.setTX((int) xSlider.getValue());
++			cells[y * cols + x] = (byte) value;
+ 		}
+-		if(ySlider.clicked)
+-		{
+-			pmh.setTY((int)ySlider.getValue());
+-		}
+-		uiColor = Color.TEAL;
+-		if(clicked)
++	}
++
++	public void clear()
++	{
++		Arrays.fill(cells, (byte) 0);
++	}
++
++	/** The column under a screen x position. */
++	public int columnAt(float x)  { return (int) Math.floor((x - VRect.x) / (VRect.width / cols)); }
++	public int rowAt(float y)     { return (int) Math.floor((y - VRect.y) / (VRect.height / rows)); }
++
++	/** Paints a line of brush stamps, so a fast drag leaves no gaps. */
++	public void stroke(int fromX, int fromY, int toX, int toY, int value)
++	{
++		int steps = Math.max(1, Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY)));
++		for(int i = 0; i <= steps; i++)
+ 		{
+-			pmh.drawPixel(getLocX()-pmh.getTX(), getLocY()-pmh.getTY(), uiColor);
++			stamp(Math.round(fromX + (toX - fromX) * (float) i / steps),
++					Math.round(fromY + (toY - fromY) * (float) i / steps), value);
+ 		}
+-		zoomSlider.draw();
+-		xSlider.draw();
+-		ySlider.draw();
+-		g.shape.setProjectionMatrix(cam.combined);
+-		g.shape.begin(ShapeType.Line);
+-			Gdx.gl.glLineWidth(1);
+-			g.shape.setColor(uiColor);
+-			g.shape.rect(VRect.getX(),VRect.getY(),VRect.getWidth()+1,VRect.getHeight()+1);
+-		g.shape.end();
+-		
+-		g.batch.begin();
+-			pmh.draw(g.batch);
+-		g.batch.end();
+ 	}
+-	
+-	// The sliders are already in screen coordinates; clicks on the canvas paint.
+-	@Override
+-	public boolean uiClickCheck(float x, float y, InputProcessorBase ip, int button)
++
++	private void stamp(int x, int y, int value)
+ 	{
+-		for(uiBase b : subs)
++		for(int cy = y - brush / 2; cy < y - brush / 2 + brush; cy++)
+ 		{
+-			if(b.uiClickCheck(x, y, ip, button))
++			for(int cx = x - brush / 2; cx < x - brush / 2 + brush; cx++)
+ 			{
+-				return true;
++				setCell(cx, cy, value);
++				if(mirror)
++				{
++					setCell(cols - 1 - cx, cy, value);
++				}
+ 			}
+ 		}
+-		if(button==com.badlogic.gdx.Input.Buttons.LEFT && drawable && VRect.contains(x, y))
++	}
++
++	@Override
++	public void draw()
++	{
++		MainApp g = getMainApp();
++		float w = VRect.width / cols, h = VRect.height / rows;
++		com.badlogic.gdx.Gdx.gl.glEnable(com.badlogic.gdx.graphics.GL20.GL_BLEND);
++		g.shape.setProjectionMatrix(getCamera().combined);
++		g.shape.begin(ShapeType.Filled);
++		for(int y = 0; y < rows; y++)
+ 		{
+-			setClicked(true, (int) x, (int) y);
+-			if(!ip.clickedContains(this))
++			for(int x = 0; x < cols; x++)
+ 			{
+-				ip.addClickedElement(this);
++				int v = getCell(x, y);
++				if(v != 0)
++				{
++					g.shape.setColor(palette[v]);
++					g.shape.rect(VRect.x + x * w, VRect.y + y * h, w, h);
++				}
+ 			}
+-			return true;
+ 		}
+-		return false;
+-	}
+-	
+-	@Override
+-	public void translate(float dx, float dy)
+-	{
+-		super.translate(dx, dy);
+-		px += dx;
+-		py += dy;
+-		pmh.setXY(px, py);
+-	}
+-	
+-	@Override
+-	public int getLocX()
+-	{
+-		return (int) ((super.getLocX()-VRect.x));
+-	}
+-	
+-	@Override
+-	public int getLocY()
+-	{
+-		return (int) (VRect.height-(super.getLocY()-VRect.y));
+-	}
+-	
+-	public void setZoom(float z)
+-	{
+-		pmh.setZoom(z);
+-	}
++		g.shape.end();
+ 
+-	public boolean isDrawable()
+-	{
+-		return drawable;
+-	}
+-	public void setDrawable(boolean b)
+-	{
+-		drawable = b;
+-	}
+-	public void toggleDrawable()
+-	{
+-		if(drawable)
++		g.shape.begin(ShapeType.Line);
++		g.shape.setColor(GRID);
++		for(int x = 1; x < cols; x++)
++		{
++			g.shape.line(VRect.x + x * w, VRect.y, VRect.x + x * w, VRect.y + VRect.height);
++		}
++		for(int y = 1; y < rows; y++)
+ 		{
+-			drawable = false;
++			g.shape.line(VRect.x, VRect.y + y * h, VRect.x + VRect.width, VRect.y + y * h);
+ 		}
+-		else
++		if(mirror)
+ 		{
+-			drawable = true;
++			g.shape.setColor(MIDDLE);
++			g.shape.line(VRect.x + VRect.width / 2, VRect.y, VRect.x + VRect.width / 2, VRect.y + VRect.height);
+ 		}
++		g.shape.setColor(uiColor);
++		g.shape.rect(VRect.x, VRect.y, VRect.width, VRect.height);
++		g.shape.end();
++	}
++
++	@Override
++	public boolean uiClickCheck(float x, float y, InputProcessorBase ip, int button)
++	{
++		return false;
+ 	}
+-	
++
+ 	@Override
+ 	public void configure(uiBaseDefinition def)
+ 	{
+-		
+ 	}
+ }
+diff --git a/core/src/com/mygdx/game/InputProcessorEditor.java b/core/src/com/mygdx/game/InputProcessorEditor.java
+new file mode 100644
+index 0000000..3c09073
+--- /dev/null
++++ b/core/src/com/mygdx/game/InputProcessorEditor.java
+@@ -0,0 +1,66 @@
++package com.mygdx.game;
++
++import com.badlogic.gdx.Input.Buttons;
++import com.badlogic.gdx.math.Vector3;
++import com.mygdx.SimpleUIPack.InputProcessorBase;
++import com.mygdx.SimpleUIPack.uiDrawPanel;
++
++public class InputProcessorEditor extends InputProcessorBase
++{
++	private final ScreenEditor screen;
++	private boolean painting;
++	private int pointerPainting, lastX, lastY, value;
++
++	public InputProcessorEditor(ScreenEditor screen)
++	{
++		super(screen);
++		this.screen = screen;
++	}
++
++	@Override
++	public boolean touchDown(int x, int y, int pointer, int button)
++	{
++		// the buttons and the name field still see every click
++		boolean used = super.touchDown(x, y, pointer, button);
++		uiDrawPanel canvas = screen.getCanvas();
++		Vector3 pos = screen.getCamera().unproject(new Vector3(x, y, 0));
++		if(getActive() && !painting && (button == Buttons.LEFT || button == Buttons.RIGHT)
++				&& canvas.getVRect().contains(pos.x, pos.y))
++		{
++			painting = true;
++			pointerPainting = pointer;
++			value = button == Buttons.RIGHT ? 0 : screen.getBrushMaterial().ordinal();
++			lastX = canvas.columnAt(pos.x);
++			lastY = canvas.rowAt(pos.y);
++			canvas.stroke(lastX, lastY, lastX, lastY, value);
++			return true;
++		}
++		return used;
++	}
++
++	@Override
++	public boolean touchDragged(int x, int y, int pointer)
++	{
++		if(painting && pointer == pointerPainting)
++		{
++			uiDrawPanel canvas = screen.getCanvas();
++			Vector3 pos = screen.getCamera().unproject(new Vector3(x, y, 0));
++			int cx = canvas.columnAt(pos.x), cy = canvas.rowAt(pos.y);
++			canvas.stroke(lastX, lastY, cx, cy, value);
++			lastX = cx;
++			lastY = cy;
++			return true;
++		}
++		return super.touchDragged(x, y, pointer);
++	}
++
++	@Override
++	public boolean touchUp(int x, int y, int pointer, int button)
++	{
++		if(pointer == pointerPainting)
++		{
++			painting = false;
++		}
++		return super.touchUp(x, y, pointer, button);
++	}
++}
+diff --git a/core/src/com/mygdx/game/MainApp.java b/core/src/com/mygdx/game/MainApp.java
+index 5c5ee75..cfb319d 100644
+--- a/core/src/com/mygdx/game/MainApp.java
++++ b/core/src/com/mygdx/game/MainApp.java
+@@ -140,6 +140,8 @@ public class MainApp extends Game
+ 				? new InputProcessorGame((ScreenGame) screen)
+ 				: screen instanceof ScreenDamageTest
+ 				? new InputProcessorDamageTest((ScreenDamageTest) screen)
++				: screen instanceof ScreenEditor
++				? new InputProcessorEditor((ScreenEditor) screen)
+ 				: new InputProcessorBase(screen));
+ 		return screen;
+ 	}
+diff --git a/core/src/com/mygdx/game/ScreenDamageTest.java b/core/src/com/mygdx/game/ScreenDamageTest.java
+index 30c9c53..8a365c0 100644
+--- a/core/src/com/mygdx/game/ScreenDamageTest.java
++++ b/core/src/com/mygdx/game/ScreenDamageTest.java
+@@ -23,6 +23,7 @@ public class ScreenDamageTest extends ScreenBase
+ 	private final ArrayList<PixelBody> bodies = new ArrayList<PixelBody>();
+ 	private final ArrayList<PixelBodyView> views = new ArrayList<PixelBodyView>();
+ 	private PixelBody ship;
++	private PixelBody design; // null means the built in test ship
+ 
+ 	public ScreenDamageTest(ArrayList<Object> data)
+ 	{
+@@ -30,12 +31,18 @@ public class ScreenDamageTest extends ScreenBase
+ 		g = (MainApp) getMainApp();
+ 	}
+ 
++	public void setDesign(PixelBody design)
++	{
++		this.design = design;
++		first = true;
++	}
++
+ 	public void resetShip()
+ 	{
+ 		for(PixelBodyView v : views) v.dispose();
+ 		views.clear();
+ 		bodies.clear();
+-		ship = TestShips.fighter();
++		ship = design == null ? TestShips.fighter() : design.copy();
+ 		ship.place(MainApp.rwidth / 2f, MainApp.rheight / 2f);
+ 		add(ship);
+ 	}
+diff --git a/core/src/com/mygdx/game/ScreenEditor.java b/core/src/com/mygdx/game/ScreenEditor.java
+index 8694ac2..57c8b6a 100644
+--- a/core/src/com/mygdx/game/ScreenEditor.java
++++ b/core/src/com/mygdx/game/ScreenEditor.java
+@@ -1,41 +1,252 @@
+ package com.mygdx.game;
+ 
++import java.io.File;
++import java.io.IOException;
+ import java.util.ArrayList;
++import java.util.List;
+ 
++import com.badlogic.gdx.graphics.Color;
++import com.badlogic.gdx.graphics.g2d.BitmapFont;
++import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+ import com.badlogic.gdx.utils.ScreenUtils;
+ import com.mygdx.SimpleUIPack.ScreenBase;
++import com.mygdx.SimpleUIPack.uiButton;
+ import com.mygdx.SimpleUIPack.uiDrawPanel;
++import com.mygdx.SimpleUIPack.uiScrollPanel;
++import com.mygdx.SimpleUIPack.uiTextField;
++import com.mygdx.game.body.Material;
++import com.mygdx.game.body.PixelBody;
++import com.mygdx.game.body.ShipStore;
+ 
+-/*
+- * Ideas for ship creation.
+- * -Layer system 
+- * 
+- */
+-public class ScreenEditor extends ScreenBase 
++/** Draw a ship pixel by pixel. Left button paints, right button erases. */
++public class ScreenEditor extends ScreenBase
+ {
+-	private uiDrawPanel drawPanel;
++	private static final int GRID = 64;
++	private static final int FIRST_ITEM = 3; // the scroll panel's up, down and slider come first
++
++	// the order of the material buttons in editor.json, top to bottom
++	private static final Material[] BUTTONS = { Material.HULL, Material.REACTOR, Material.ENGINE,
++			Material.WEAPON, Material.LIFE_SUPPORT, Material.EMPTY };
++
++	private final MainApp g;
++	private final ShipStore store;
++	private uiDrawPanel canvas;
++	private uiTextField nameField;
++	private uiScrollPanel shipList;
++	private Material brushMaterial = Material.HULL;
++	private String status = "";
++	private boolean listStale = true;
+ 
+ 	public ScreenEditor(ArrayList<Object> data)
+ 	{
+ 		super(data);
++		g = (MainApp) getMainApp();
++		store = new ShipStore(new File(g.SaveDir, "Ships"));
+ 	}
+-	
++
+ 	@Override
+ 	protected void onBuilt()
+ 	{
+-		drawPanel = find("canvas");
++		canvas = find("canvas");
++		nameField = find("shipName");
++		shipList = find("ships");
++		canvas.setGrid(GRID, GRID);
++		Color[] palette = new Color[Material.values().length];
++		for(Material m : Material.values())
++		{
++			palette[m.ordinal()] = new Color(m.rgba);
++		}
++		canvas.setPalette(palette);
++		canvas.setMirror(true);
+ 	}
+-	
+-	@Override
+-	public void show() 
++
++	public uiDrawPanel getCanvas()       { return canvas; }
++	public Material getBrushMaterial()   { return brushMaterial; }
++	public void setBrushMaterial(Material m) { brushMaterial = m; }
++	public String getStatus()            { return status; }
++	public ShipStore getStore()          { return store; }
++
++	/** The drawing as a body, trimmed to the pixels used. Null when the canvas is empty. */
++	public PixelBody design()
+ 	{
+-		drawPanel.redraw();
++		int minX = GRID, minY = GRID, maxX = -1, maxY = -1;
++		for(int y = 0; y < GRID; y++)
++		{
++			for(int x = 0; x < GRID; x++)
++			{
++				if(canvas.getCell(x, y) != 0)
++				{
++					minX = Math.min(minX, x);
++					maxX = Math.max(maxX, x);
++					minY = Math.min(minY, y);
++					maxY = Math.max(maxY, y);
++				}
++			}
++		}
++		if(maxX < 0)
++		{
++			return null;
++		}
++		PixelBody body = new PixelBody(maxX - minX + 1, maxY - minY + 1);
++		for(int y = minY; y <= maxY; y++)
++		{
++			for(int x = minX; x <= maxX; x++)
++			{
++				body.set(x - minX, y - minY, Material.values()[canvas.getCell(x, y)]);
++			}
++		}
++		body.recenter();
++		return body;
++	}
++
++	public void save()
++	{
++		String name = nameField.isSet() ? ShipStore.cleanName(nameField.getLabel()) : "";
++		PixelBody ship = design();
++		if(name.length() == 0)
++		{
++			status = "Type a ship name first.";
++		}
++		else if(ship == null)
++		{
++			status = "Draw something first.";
++		}
++		else
++		{
++			try
++			{
++				boolean replaced = store.exists(name);
++				store.save(name, ship);
++				status = (replaced ? "Saved over " : "Saved ") + name;
++				listStale = true;
++			}
++			catch(IOException e)
++			{
++				status = "Could not save: " + e.getMessage();
++			}
++		}
++	}
++
++	public void loadSelected()
++	{
++		int i = shipList.getSelected() - FIRST_ITEM;
++		List<String> names = store.list();
++		if(i < 0 || i >= names.size())
++		{
++			status = "Pick a ship in the list first.";
++			return;
++		}
++		try
++		{
++			PixelBody ship = store.load(names.get(i));
++			if(ship.width > GRID || ship.height > GRID)
++			{
++				status = names.get(i) + " is too big for this editor.";
++				return;
++			}
++			canvas.clear();
++			int left = (GRID - ship.width) / 2, bottom = (GRID - ship.height) / 2;
++			for(int y = 0; y < ship.height; y++)
++			{
++				for(int x = 0; x < ship.width; x++)
++				{
++					canvas.setCell(left + x, bottom + y, ship.get(x, y).ordinal());
++				}
++			}
++			nameField.setLabel(names.get(i));
++			status = "Loaded " + names.get(i);
++		}
++		catch(IOException e)
++		{
++			status = "Could not load: " + e.getMessage();
++		}
++	}
++
++	public void test()
++	{
++		PixelBody ship = design();
++		if(ship == null)
++		{
++			status = "Draw something first.";
++			return;
++		}
++		g.dScreen.setDesign(ship);
++		g.changeScreen("DamageTest");
++	}
++
++	private void refreshList()
++	{
++		shipList.clear();
++		for(String s : store.list())
++		{
++			shipList.add(new uiButton(0, 0, shipList.getVRect().width - 8, 32, s, true, shipList.getAppData()));
++		}
++		listStale = false;
+ 	}
+ 
+ 	@Override
+ 	public void render(float delta)
+ 	{
++		if(listStale)
++		{
++			refreshList();
++		}
+ 		ScreenUtils.clear(0, 0, 0, 1);
+ 		super.render(delta);
++		drawSwatches();
++		drawText();
++	}
++
++	private void drawSwatches()
++	{
++		g.shape.setProjectionMatrix(getCamera().combined);
++		g.shape.begin(ShapeType.Filled);
++		for(int i = 0; i < BUTTONS.length; i++)
++		{
++			float y = 900 - i * 48;
++			if(BUTTONS[i] == brushMaterial)
++			{
++				g.shape.setColor(Color.WHITE);
++				g.shape.rect(276, y - 4, 40, 40);
++			}
++			g.shape.setColor(BUTTONS[i] == Material.EMPTY ? Color.DARK_GRAY : new Color(BUTTONS[i].rgba));
++			g.shape.rect(280, y, 32, 32);
++		}
++		g.shape.end();
++	}
++
++	private void drawText()
++	{
++		BitmapFont font = g.getFont();
++		font.setColor(Color.WHITE);
++		g.batch.setProjectionMatrix(getCamera().combined);
++		g.batch.begin();
++		font.draw(g.batch, "Left click paints, right click erases.", 576, 1000);
++		font.draw(g.batch, "Brush size " + canvas.getBrush() + "   Mirror " + (canvas.isMirror() ? "on" : "off"), 280, 590);
++		font.draw(g.batch, status, 576, 150);
++
++		// what it costs to build, and whether its parts would work
++		PixelBody ship = design();
++		float y = 420;
++		if(ship != null)
++		{
++			font.draw(g.batch, "Pixels needed", 1400, y);
++			for(Material m : Material.values())
++			{
++				if(m == Material.EMPTY || ship.count(m) == 0) continue;
++				boolean broken = m.minPart > 0 && ship.workingParts(m) == 0;
++				font.setColor(broken ? Color.RED : Color.WHITE);
++				font.draw(g.batch, m.name().replace('_', ' ') + ": " + ship.count(m)
++						+ (broken ? "  (needs " + m.minPart + " touching)" : ""), 1400, y -= 28);
++			}
++			int pieces = ship.pieceCount();
++			if(pieces > 1)
++			{
++				font.setColor(Color.RED);
++				font.draw(g.batch, "Warning: " + pieces + " separate pieces", 1400, y -= 28);
++			}
++		}
++		font.setColor(Color.WHITE);
++		g.batch.end();
+ 	}
+ }
+diff --git a/core/src/com/mygdx/game/body/Material.java b/core/src/com/mygdx/game/body/Material.java
+index c0f1ffa..b5cb525 100644
+--- a/core/src/com/mygdx/game/body/Material.java
++++ b/core/src/com/mygdx/game/body/Material.java
+@@ -4,25 +4,38 @@ package com.mygdx.game.body;
+ public enum Material
+ {
+ 	// minPart is how many touching pixels a part needs to work (0 = not a part)
+-	EMPTY(0x00000000, 0),
+-	HULL(0x8c949eff, 0),
+-	REACTOR(0xffb020ff, 24),
+-	ENGINE(0x3c8cffff, 20),
+-	WEAPON(0xe0413cff, 12),
+-	LIFE_SUPPORT(0x46c86eff, 16);
++	EMPTY('.', 0x00000000, 0),
++	HULL('H', 0x8c949eff, 0),
++	REACTOR('R', 0xffb020ff, 24),
++	ENGINE('E', 0x3c8cffff, 20),
++	WEAPON('W', 0xe0413cff, 12),
++	LIFE_SUPPORT('L', 0x46c86eff, 16);
+ 
+ 	// values() copies the array on every call, so keep one
+ 	private static final Material[] ALL = values();
+ 
++	/** The letter used in ship files. Never change one that is in use. */
++	public final char code;
+ 	public final int rgba;
+ 	public final int minPart;
+ 
+-	Material(int rgba, int minPart)
++	Material(char code, int rgba, int minPart)
+ 	{
++		this.code = code;
+ 		this.rgba = rgba;
+ 		this.minPart = minPart;
+ 	}
+ 
++	/** Unknown letters load as empty. */
++	public static Material fromCode(char code)
++	{
++		for(Material m : ALL)
++		{
++			if(m.code == code) return m;
++		}
++		return EMPTY;
++	}
++
+ 	public static Material of(byte id)
+ 	{
+ 		return ALL[id];
+diff --git a/core/src/com/mygdx/game/body/PixelBody.java b/core/src/com/mygdx/game/body/PixelBody.java
+index 8917ddb..3d92e19 100644
+--- a/core/src/com/mygdx/game/body/PixelBody.java
++++ b/core/src/com/mygdx/game/body/PixelBody.java
+@@ -170,6 +170,20 @@ public class PixelBody
+ 		return pieces;
+ 	}
+ 
++	public int pieceCount()
++	{
++		return groups(null).size();
++	}
++
++	public PixelBody copy()
++	{
++		PixelBody c = new PixelBody(width, height);
++		System.arraycopy(cells, 0, c.cells, 0, cells.length);
++		c.size = size;
++		c.recenter();
++		return c;
++	}
++
+ 	/** How many parts of this material are big enough to work. */
+ 	public int workingParts(Material m)
+ 	{
+diff --git a/core/src/com/mygdx/game/body/ShipStore.java b/core/src/com/mygdx/game/body/ShipStore.java
+new file mode 100644
+index 0000000..dfae7b2
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/ShipStore.java
+@@ -0,0 +1,102 @@
++package com.mygdx.game.body;
++
++import java.io.File;
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.util.ArrayList;
++import java.util.Collections;
++import java.util.List;
++
++/**
++ * Ship designs on disk, one text file per ship. Each pixel is one letter, so a file can be read
++ * and fixed by hand, and adding materials never breaks old saves.
++ */
++public class ShipStore
++{
++	private static final String EXTENSION = ".ship";
++
++	private final File folder;
++
++	public ShipStore(File folder)
++	{
++		this.folder = folder;
++	}
++
++	/** A name that is safe to use as a file name, or "" if nothing usable is left. */
++	public static String cleanName(String name)
++	{
++		String clean = name.replaceAll("[^A-Za-z0-9 _-]", "").trim();
++		return clean.length() > 32 ? clean.substring(0, 32).trim() : clean;
++	}
++
++	public List<String> list()
++	{
++		List<String> names = new ArrayList<String>();
++		String[] files = folder.list();
++		if(files != null)
++		{
++			for(String f : files)
++			{
++				if(f.endsWith(EXTENSION)) names.add(f.substring(0, f.length() - EXTENSION.length()));
++			}
++		}
++		Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
++		return names;
++	}
++
++	public boolean exists(String name)
++	{
++		return file(name).exists();
++	}
++
++	public void save(String name, PixelBody ship) throws IOException
++	{
++		if(!folder.isDirectory() && !folder.mkdirs())
++		{
++			throw new IOException("Could not create " + folder);
++		}
++		List<String> rows = new ArrayList<String>();
++		// top row first, so the file looks like the ship
++		for(int y = ship.height - 1; y >= 0; y--)
++		{
++			StringBuilder row = new StringBuilder();
++			for(int x = 0; x < ship.width; x++)
++			{
++				row.append(ship.get(x, y).code);
++			}
++			rows.add(row.toString());
++		}
++		Files.write(file(name).toPath(), rows, StandardCharsets.UTF_8);
++	}
++
++	public PixelBody load(String name) throws IOException
++	{
++		List<String> rows = Files.readAllLines(file(name).toPath(), StandardCharsets.UTF_8);
++		int width = 0;
++		for(String row : rows)
++		{
++			width = Math.max(width, row.length());
++		}
++		if(width == 0)
++		{
++			throw new IOException(name + " is empty");
++		}
++		PixelBody ship = new PixelBody(width, rows.size());
++		for(int y = 0; y < rows.size(); y++)
++		{
++			String row = rows.get(rows.size() - 1 - y);
++			for(int x = 0; x < row.length(); x++)
++			{
++				ship.set(x, y, Material.fromCode(row.charAt(x)));
++			}
++		}
++		ship.recenter();
++		return ship;
++	}
++
++	private File file(String name)
++	{
++		return new File(folder, name + EXTENSION);
++	}
++}

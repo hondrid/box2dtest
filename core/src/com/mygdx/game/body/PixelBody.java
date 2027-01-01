@@ -170,6 +170,20 @@ public class PixelBody
 		return pieces;
 	}
 
+	public int pieceCount()
+	{
+		return groups(null).size();
+	}
+
+	public PixelBody copy()
+	{
+		PixelBody c = new PixelBody(width, height);
+		System.arraycopy(cells, 0, c.cells, 0, cells.length);
+		c.size = size;
+		c.recenter();
+		return c;
+	}
+
 	/** How many parts of this material are big enough to work. */
 	public int workingParts(Material m)
 	{

@@ -4,9 +4,23 @@
     "type": "uiPanel",
     "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
     "subs": [
-      { "type": "uiButton", "label": "Back", "action": "openMainMenu", "bordered": true, "VRect": { "xs": "928", "ys": "48", "ws": "64", "hs": "24" } },
-      { "type": "uiButton", "label": "Export", "action": "exportShip", "bordered": true, "VRect": { "xs": "928", "ys": "80", "ws": "64", "hs": "24" } },
-      { "type": "uiDrawPanel", "id": "canvas", "VRect": { "xs": "831", "ys": "411", "ws": "258", "hs": "258" } }
+      {"type": "uiDrawPanel", "id": "canvas", "VRect": {"xs": "576", "ys": "176", "ws": "768", "hs": "768"}},
+      {"type": "uiButton", "label": "Hull", "action": "paintHull", "bordered": true, "VRect": {"xs": "328", "ys": "900", "ws": "200", "hs": "32"}},
+      {"type": "uiButton", "label": "Reactor", "action": "paintReactor", "bordered": true, "VRect": {"xs": "328", "ys": "852", "ws": "200", "hs": "32"}},
+      {"type": "uiButton", "label": "Engine", "action": "paintEngine", "bordered": true, "VRect": {"xs": "328", "ys": "804", "ws": "200", "hs": "32"}},
+      {"type": "uiButton", "label": "Weapon", "action": "paintWeapon", "bordered": true, "VRect": {"xs": "328", "ys": "756", "ws": "200", "hs": "32"}},
+      {"type": "uiButton", "label": "Life support", "action": "paintLifeSupport", "bordered": true, "VRect": {"xs": "328", "ys": "708", "ws": "200", "hs": "32"}},
+      {"type": "uiButton", "label": "Eraser", "action": "paintErase", "bordered": true, "VRect": {"xs": "328", "ys": "660", "ws": "200", "hs": "32"}},
+      {"type": "uiButton", "label": "Brush -", "action": "brushSmaller", "bordered": true, "VRect": {"xs": "280", "ys": "520", "ws": "120", "hs": "32"}},
+      {"type": "uiButton", "label": "Brush +", "action": "brushBigger", "bordered": true, "VRect": {"xs": "408", "ys": "520", "ws": "120", "hs": "32"}},
+      {"type": "uiButton", "label": "Mirror", "action": "toggleMirror", "bordered": true, "VRect": {"xs": "280", "ys": "480", "ws": "248", "hs": "32"}},
+      {"type": "uiButton", "label": "Clear", "action": "clearDesign", "bordered": true, "VRect": {"xs": "280", "ys": "420", "ws": "248", "hs": "32"}},
+      {"type": "uiTextField", "id": "shipName", "VRect": {"xs": "1400", "ys": "912", "ws": "300", "hs": "32"}, "initLabel": "Ship name"},
+      {"type": "uiButton", "label": "Save", "action": "saveDesign", "bordered": true, "VRect": {"xs": "1400", "ys": "864", "ws": "300", "hs": "32"}},
+      {"type": "uiScrollPanel", "id": "ships", "VRect": {"xs": "1400", "ys": "520", "ws": "300", "hs": "320"}, "bordered": true},
+      {"type": "uiButton", "label": "Load", "action": "loadDesign", "bordered": true, "VRect": {"xs": "1400", "ys": "476", "ws": "144", "hs": "32"}},
+      {"type": "uiButton", "label": "Test", "action": "testDesign", "bordered": true, "VRect": {"xs": "1556", "ys": "476", "ws": "144", "hs": "32"}},
+      {"type": "uiButton", "label": "Back", "action": "goBack", "bordered": true, "VRect": {"xs": "896", "ys": "80", "ws": "128", "hs": "32"}}
     ]
   }
 }

@@ -1,171 +1,149 @@
 package com.mygdx.SimpleUIPack;
 
-
 import java.util.ArrayList;
+import java.util.Arrays;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
-
-import com.mygdx.game.MainApp;
 import com.mygdx.SimpleUIPack.JSONDefinitions.uiBaseDefinition;
+import com.mygdx.game.MainApp;
 
+/**
+ * A grid you paint on. Each cell holds a palette index (0 = empty), and the palette says what color
+ * to draw it, so the panel knows nothing about what the indexes mean. Cell (0,0) is the bottom left.
+ * The screen that owns the panel passes the mouse to it.
+ */
 public class uiDrawPanel extends uiPanel
 {
-	TexturePixmapHandler pmh;
-	private Color curC;
-	private uiSlider zoomSlider, xSlider, ySlider;
-	private boolean drawable = true;
-	private float px, py;
-	
+	private static final Color GRID = new Color(1, 1, 1, 0.07f);
+	private static final Color MIDDLE = new Color(1, 1, 1, 0.25f);
+
+	private int cols = 64, rows = 64;
+	private byte[] cells = new byte[cols * rows];
+	private Color[] palette = new Color[] { Color.CLEAR, Color.WHITE };
+	private int brush = 1;
+	private boolean mirror = false;
+
 	public uiDrawPanel(Rectangle r, ArrayList<Object> data)
 	{
-		this(r.x, r.y, data);
-	}
-	
-	public uiDrawPanel(float x, float y, ArrayList<Object> data)
-	{
-		super(new Rectangle(x,y,258,258),data);
-		curC = new Color(1,1,1,1);
+		super(r, data);
 		this.type = ui.DrawPanel;
-		pmh = new TexturePixmapHandler();
-		px = x;
-		py = y;
-		pmh.newUIPixmap(x, y);
-		zoomSlider = new uiSlider(x-40,y,1,4,data);
-		xSlider = new uiSlider(x+97,y-40,0,128,data);
-		ySlider = new uiSlider(x+282,y,0,128,data);
-		
-		zoomSlider.startMin();
-		ySlider.startMin();
-		
-		xSlider.horizontal();
-		xSlider.startMin();
-		
-		subs.add(xSlider);
-		xSlider.setParent(this);
-		subs.add(ySlider);
-		ySlider.setParent(this);
-		subs.add(zoomSlider);
-		zoomSlider.setParent(this);
 	}
-	
-	public void redraw()
+
+	public void setGrid(int cols, int rows)
 	{
-		pmh.newUIPixmap(px, py);
+		this.cols = cols;
+		this.rows = rows;
+		cells = new byte[cols * rows];
 	}
-	
+
+	public void setPalette(Color[] palette)  { this.palette = palette; }
+	public int cols()                        { return cols; }
+	public int rows()                        { return rows; }
+	public int getBrush()                    { return brush; }
+	public void setBrush(int b)              { brush = Math.max(1, Math.min(7, b)); }
+	public boolean isMirror()                { return mirror; }
+	public void setMirror(boolean m)         { mirror = m; }
+
+	public int getCell(int x, int y)
+	{
+		return cells[y * cols + x];
+	}
+
+	public void setCell(int x, int y, int value)
+	{
+		if(x >= 0 && y >= 0 && x < cols && y < rows)
+		{
+			cells[y * cols + x] = (byte) value;
+		}
+	}
+
+	public void clear()
+	{
+		Arrays.fill(cells, (byte) 0);
+	}
+
+	/** The column under a screen x position. */
+	public int columnAt(float x)  { return (int) Math.floor((x - VRect.x) / (VRect.width / cols)); }
+	public int rowAt(float y)     { return (int) Math.floor((y - VRect.y) / (VRect.height / rows)); }
+
+	/** Paints a line of brush stamps, so a fast drag leaves no gaps. */
+	public void stroke(int fromX, int fromY, int toX, int toY, int value)
+	{
+		int steps = Math.max(1, Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY)));
+		for(int i = 0; i <= steps; i++)
+		{
+			stamp(Math.round(fromX + (toX - fromX) * (float) i / steps),
+					Math.round(fromY + (toY - fromY) * (float) i / steps), value);
+		}
+	}
+
+	private void stamp(int x, int y, int value)
+	{
+		for(int cy = y - brush / 2; cy < y - brush / 2 + brush; cy++)
+		{
+			for(int cx = x - brush / 2; cx < x - brush / 2 + brush; cx++)
+			{
+				setCell(cx, cy, value);
+				if(mirror)
+				{
+					setCell(cols - 1 - cx, cy, value);
+				}
+			}
+		}
+	}
+
 	@Override
 	public void draw()
 	{
 		MainApp g = getMainApp();
-		OrthographicCamera cam = getCamera();
-		if(zoomSlider.clicked)
+		float w = VRect.width / cols, h = VRect.height / rows;
+		com.badlogic.gdx.Gdx.gl.glEnable(com.badlogic.gdx.graphics.GL20.GL_BLEND);
+		g.shape.setProjectionMatrix(getCamera().combined);
+		g.shape.begin(ShapeType.Filled);
+		for(int y = 0; y < rows; y++)
 		{
-			setZoom(zoomSlider.getValue());
+			for(int x = 0; x < cols; x++)
+			{
+				int v = getCell(x, y);
+				if(v != 0)
+				{
+					g.shape.setColor(palette[v]);
+					g.shape.rect(VRect.x + x * w, VRect.y + y * h, w, h);
+				}
+			}
 		}
-		if(xSlider.clicked)
-		{
-			pmh.setTX((int) xSlider.getValue());
-		}
-		if(ySlider.clicked)
-		{
-			pmh.setTY((int)ySlider.getValue());
-		}
-		uiColor = Color.TEAL;
-		if(clicked)
-		{
-			pmh.drawPixel(getLocX()-pmh.getTX(), getLocY()-pmh.getTY(), uiColor);
-		}
-		zoomSlider.draw();
-		xSlider.draw();
-		ySlider.draw();
-		g.shape.setProjectionMatrix(cam.combined);
-		g.shape.begin(ShapeType.Line);
-			Gdx.gl.glLineWidth(1);
-			g.shape.setColor(uiColor);
-			g.shape.rect(VRect.getX(),VRect.getY(),VRect.getWidth()+1,VRect.getHeight()+1);
 		g.shape.end();
-		
-		g.batch.begin();
-			pmh.draw(g.batch);
-		g.batch.end();
+
+		g.shape.begin(ShapeType.Line);
+		g.shape.setColor(GRID);
+		for(int x = 1; x < cols; x++)
+		{
+			g.shape.line(VRect.x + x * w, VRect.y, VRect.x + x * w, VRect.y + VRect.height);
+		}
+		for(int y = 1; y < rows; y++)
+		{
+			g.shape.line(VRect.x, VRect.y + y * h, VRect.x + VRect.width, VRect.y + y * h);
+		}
+		if(mirror)
+		{
+			g.shape.setColor(MIDDLE);
+			g.shape.line(VRect.x + VRect.width / 2, VRect.y, VRect.x + VRect.width / 2, VRect.y + VRect.height);
+		}
+		g.shape.setColor(uiColor);
+		g.shape.rect(VRect.x, VRect.y, VRect.width, VRect.height);
+		g.shape.end();
 	}
-	
-	// The sliders are already in screen coordinates; clicks on the canvas paint.
+
 	@Override
 	public boolean uiClickCheck(float x, float y, InputProcessorBase ip, int button)
 	{
-		for(uiBase b : subs)
-		{
-			if(b.uiClickCheck(x, y, ip, button))
-			{
-				return true;
-			}
-		}
-		if(button==com.badlogic.gdx.Input.Buttons.LEFT && drawable && VRect.contains(x, y))
-		{
-			setClicked(true, (int) x, (int) y);
-			if(!ip.clickedContains(this))
-			{
-				ip.addClickedElement(this);
-			}
-			return true;
-		}
 		return false;
 	}
-	
-	@Override
-	public void translate(float dx, float dy)
-	{
-		super.translate(dx, dy);
-		px += dx;
-		py += dy;
-		pmh.setXY(px, py);
-	}
-	
-	@Override
-	public int getLocX()
-	{
-		return (int) ((super.getLocX()-VRect.x));
-	}
-	
-	@Override
-	public int getLocY()
-	{
-		return (int) (VRect.height-(super.getLocY()-VRect.y));
-	}
-	
-	public void setZoom(float z)
-	{
-		pmh.setZoom(z);
-	}
 
-	public boolean isDrawable()
-	{
-		return drawable;
-	}
-	public void setDrawable(boolean b)
-	{
-		drawable = b;
-	}
-	public void toggleDrawable()
-	{
-		if(drawable)
-		{
-			drawable = false;
-		}
-		else
-		{
-			drawable = true;
-		}
-	}
-	
 	@Override
 	public void configure(uiBaseDefinition def)
 	{
-		
 	}
 }

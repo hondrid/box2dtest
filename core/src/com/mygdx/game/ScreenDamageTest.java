@@ -23,6 +23,7 @@ public class ScreenDamageTest extends ScreenBase
 	private final ArrayList<PixelBody> bodies = new ArrayList<PixelBody>();
 	private final ArrayList<PixelBodyView> views = new ArrayList<PixelBodyView>();
 	private PixelBody ship;
+	private PixelBody design; // null means the built in test ship
 
 	public ScreenDamageTest(ArrayList<Object> data)
 	{
@@ -30,12 +31,18 @@ public class ScreenDamageTest extends ScreenBase
 		g = (MainApp) getMainApp();
 	}
 
+	public void setDesign(PixelBody design)
+	{
+		this.design = design;
+		first = true;
+	}
+
 	public void resetShip()
 	{
 		for(PixelBodyView v : views) v.dispose();
 		views.clear();
 		bodies.clear();
-		ship = TestShips.fighter();
+		ship = design == null ? TestShips.fighter() : design.copy();
 		ship.place(MainApp.rwidth / 2f, MainApp.rheight / 2f);
 		add(ship);
 	}
