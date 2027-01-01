@@ -1,5 +1,6 @@
 package com.mygdx.game;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -16,6 +17,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.mygdx.SimpleUIPack.ScreenBase;
 import com.mygdx.game.body.AsteroidField;
 import com.mygdx.game.body.Material;
+import com.mygdx.game.body.Resource;
+import com.mygdx.game.body.SaveGame;
+import com.mygdx.game.body.Station;
 import com.mygdx.game.body.PixelBody;
 import com.mygdx.game.body.PixelBodyView;
 import com.mygdx.game.body.ShipStore;
@@ -39,6 +43,10 @@ public class ScreenField extends ScreenBase
 	private AsteroidField field;
 	private float time;
 	private boolean up, down, left, right, firing;
+	private PixelBodyView stationView;
+	private Station viewed;
+	private String message = "";
+	private float messageTime, saveTimer;
 
 	public ScreenField(ArrayList<Object> data)
 	{
@@ -49,25 +57,87 @@ public class ScreenField extends ScreenBase
 	public AsteroidField getField() { return field; }
 	public void toggleFog()         { foggy = !foggy; }
 
-	public void newField()
+	/** The one game in progress, loaded the first time it is needed. */
+	public AsteroidField ensureField()
 	{
-		for(PixelBodyView v : views.values()) v.dispose();
-		views.clear();
-		fog.clear();
-		PixelBody ship = null;
+		if(field == null)
+		{
+			field = new AsteroidField(activeShip(), new Random());
+			try
+			{
+				saveGame().load(field);
+			}
+			catch(IOException e)
+			{
+				Gdx.app.error("ScreenField", "Could not load the saved game", e);
+				say("Could not load your saved game.");
+			}
+		}
+		return field;
+	}
+
+	private SaveGame saveGame()
+	{
+		return new SaveGame(new File(g.SaveDir, "Field"));
+	}
+
+	public void save()
+	{
+		if(field == null) return;
+		try
+		{
+			saveGame().save(field);
+		}
+		catch(IOException e)
+		{
+			Gdx.app.error("ScreenField", "Could not save", e);
+			say("Could not save!");
+		}
+	}
+
+	private PixelBody activeShip()
+	{
 		ShipStore store = new ShipStore(g.SaveDir);
 		if(store.exists(ACTIVE_SHIP))
 		{
 			try
 			{
-				ship = store.load(ACTIVE_SHIP);
+				return store.load(ACTIVE_SHIP);
 			}
 			catch(IOException e)
 			{
 				Gdx.app.error("ScreenField", "Could not load your ship", e);
 			}
 		}
-		field = new AsteroidField(ship != null ? ship : starterShip(), new Random());
+		return starterShip();
+	}
+
+	public void say(String text)
+	{
+		message = text;
+		messageTime = 4f;
+	}
+
+	public void dock()
+	{
+		if(field.canDock())
+		{
+			field.ship.vx = field.ship.vy = 0;
+			save();
+			g.iScreen.enter(field.station());
+			g.changeScreen("Interior");
+		}
+		else
+		{
+			say("Get closer to a station to dock.");
+		}
+	}
+
+	public void startStation()
+	{
+		String no = field.startStation();
+		say(no == null ? "Station started. Press E to dock and build." : no);
+		save();
 	}
 
 	private static PixelBody starterShip()
@@ -96,14 +166,23 @@ public class ScreenField extends ScreenBase
 	@Override
 	public void render(float delta)
 	{
+		ensureField();
 		if(first)
 		{
+			first = false;
 			setKeys(false, false, false, false, false);
-			newField();
 		}
 		float step = Math.min(Gdx.graphics.getDeltaTime(), 0.05f);
 		time += step;
+		int sx = field.sectorX(), sy = field.sectorY();
 		field.update(step, (up ? 1 : 0) - (down ? 0.5f : 0), (left ? 1 : 0) - (right ? 1 : 0), firing);
+		messageTime -= step;
+		saveTimer += step;
+		if(saveTimer > 5 || sx != field.sectorX() || sy != field.sectorY())
+		{
+			saveTimer = 0;
+			save();
+		}
 
 		ScreenUtils.clear(0, 0, 0, 1);
 		g.batch.setProjectionMatrix(getCamera().combined);
@@ -161,6 +240,17 @@ public class ScreenField extends ScreenBase
 		{
 			view(r.body).draw(g.batch);
 		}
+		Station s = field.station();
+		if(s != null)
+		{
+			if(s != viewed)
+			{
+				if(stationView != null) stationView.dispose();
+				stationView = new PixelBodyView(s.grid);
+				viewed = s;
+			}
+			stationView.draw(g.batch);
+		}
 		view(field.ship).draw(g.batch);
 		g.batch.end();
 	}
@@ -215,12 +305,19 @@ public class ScreenField extends ScreenBase
 		font.draw(g.batch, "Speed: " + (int) field.speed() + " px/s", 8, 24);
 		font.draw(g.batch, "Sector [" + field.sectorX() + "][" + field.sectorY() + "]", 168, 24);
 		float y = getRHeight() - 12;
-		font.draw(g.batch, "W/S thrust, A/D turn, Space fire, F fog, R new field, Esc menu", 8, y);
-		font.draw(g.batch, "Cargo", 8, y -= 32);
+		font.draw(g.batch, "W/S thrust, A/D turn, Space fire, E dock, B start a station, F fog, Esc menu", 8, y);
+		font.draw(g.batch, "Ore", 8, y -= 32);
 		for(Material m : ORES)
 		{
-			font.draw(g.batch, m.name().replace('_', '-') + ": " + field.cargo(m), 8, y -= 22);
+			font.draw(g.batch, m.name().replace('_', '-') + ": " + field.inventory.ore(m), 8, y -= 22);
 		}
+		font.draw(g.batch, "Refined", 8, y -= 32);
+		for(Resource r : Resource.values())
+		{
+			font.draw(g.batch, r + ": " + field.inventory.stock(r), 8, y -= 22);
+		}
+		if(field.canDock()) font.draw(g.batch, "Press E to dock", getRWidth() / 2 - 60, 130);
+		if(messageTime > 0) font.draw(g.batch, message, getRWidth() / 2 - 200, 160);
 		font.setColor(Color.RED);
 		if(!field.canFly()) font.draw(g.batch, "NO FLIGHT: needs a working reactor and engine", 8, y -= 32);
 		if(!field.canShoot()) font.draw(g.batch, "NO WEAPONS: needs a working reactor and weapon", 8, y -= 22);

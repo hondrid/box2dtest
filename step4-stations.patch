@@ -1,0 +1,1370 @@
+diff --git a/assets/ui/editor.json b/assets/ui/editor.json
+index de63240..9b7c8bb 100644
+--- a/assets/ui/editor.json
++++ b/assets/ui/editor.json
+@@ -16,7 +16,7 @@
+       {"type": "uiButton", "label": "Brush +", "action": "brushBigger", "bordered": true, "VRect": {"xs": "408", "ys": "520", "ws": "120", "hs": "32"}},
+       {"type": "uiButton", "label": "Mirror", "action": "toggleMirror", "bordered": true, "VRect": {"xs": "280", "ys": "480", "ws": "120", "hs": "32"}},
+       {"type": "uiButton", "label": "Rotate", "action": "rotateDesign", "bordered": true, "VRect": {"xs": "408", "ys": "480", "ws": "120", "hs": "32"}},
+-      {"type": "uiButton", "label": "Fly this ship", "action": "flyDesign", "bordered": true, "VRect": {"xs": "1400", "ys": "436", "ws": "300", "hs": "32"}},
++      {"type": "uiButton", "label": "Build this ship", "action": "flyDesign", "bordered": true, "VRect": {"xs": "1400", "ys": "436", "ws": "300", "hs": "32"}},
+       {"type": "uiButton", "label": "Clear", "action": "clearDesign", "bordered": true, "VRect": {"xs": "280", "ys": "420", "ws": "248", "hs": "32"}},
+       {"type": "uiTextField", "id": "shipName", "VRect": {"xs": "1400", "ys": "912", "ws": "300", "hs": "32"}, "initLabel": "Ship name"},
+       {"type": "uiButton", "label": "Save", "action": "saveDesign", "bordered": true, "VRect": {"xs": "1400", "ys": "864", "ws": "300", "hs": "32"}},
+diff --git a/assets/ui/interior.json b/assets/ui/interior.json
+new file mode 100644
+index 0000000..01e411c
+--- /dev/null
++++ b/assets/ui/interior.json
+@@ -0,0 +1,10 @@
++{
++  "screen": "Interior",
++  "ui": {
++    "type": "uiPanel",
++    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
++    "subs": [
++      { "type": "uiButton", "label": "Undock", "action": "undock", "bordered": true, "VRect": { "xs": "1780", "ys": "30", "ws": "110", "hs": "32" } }
++    ]
++  }
++}
+diff --git a/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java b/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
+index e054ad3..f593786 100644
+--- a/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
++++ b/core/src/com/mygdx/SimpleUIPack/ActionRegistry.java
+@@ -24,7 +24,7 @@ public class ActionRegistry
+ 		registerAction("exitApp", () -> Gdx.app.exit());
+ 		registerAction("openMainMenu", () -> MA.changeScreen("MainMenu"));
+ 		registerAction("openSettings", () -> MA.changeScreen("Settings"));
+-		registerAction("openEditor", () -> MA.changeScreen("Editor"));
++		registerAction("openEditor", () -> { MA.eScreen.setShipyard(false); MA.changeScreen("Editor"); });
+ 		registerAction("openWorldGeneration", () -> MA.changeScreen("WorldGeneration"));
+ 		registerAction("startGame", () -> MA.changeScreen(MA.getWorldsExist() ? "WorldLoad" : "WorldGeneration"));
+ 		registerAction("createWorld", () -> MA.wgScreen.createWorld());
+@@ -51,6 +51,7 @@ public class ActionRegistry
+ 		registerAction("rotateDesign", () -> MA.eScreen.getCanvas().rotate());
+ 		registerAction("flyDesign", () -> MA.eScreen.fly());
+ 		registerAction("openField", () -> MA.changeScreen("Field"));
++		registerAction("undock", () -> MA.changeScreen("Field"));
+ 		registerAction("testDesign", () -> MA.eScreen.test());
+ 	}
+ 
+diff --git a/core/src/com/mygdx/game/InputProcessorField.java b/core/src/com/mygdx/game/InputProcessorField.java
+index 994c42d..6c4f3b5 100644
+--- a/core/src/com/mygdx/game/InputProcessorField.java
++++ b/core/src/com/mygdx/game/InputProcessorField.java
+@@ -28,12 +28,18 @@ public class InputProcessorField extends InputProcessorBase
+ 		if(!getActive()) return false;
+ 		if(k == Keys.ESCAPE)
+ 		{
++			screen.save();
+ 			screen.getMainApp().triggerAction("openMainMenu");
+ 			return true;
+ 		}
+-		if(k == Keys.R)
++		if(k == Keys.E)
+ 		{
+-			screen.newField();
++			screen.dock();
++			return true;
++		}
++		if(k == Keys.B)
++		{
++			screen.startStation();
+ 			return true;
+ 		}
+ 		if(k == Keys.F)
+diff --git a/core/src/com/mygdx/game/InputProcessorInterior.java b/core/src/com/mygdx/game/InputProcessorInterior.java
+new file mode 100644
+index 0000000..6871baf
+--- /dev/null
++++ b/core/src/com/mygdx/game/InputProcessorInterior.java
+@@ -0,0 +1,73 @@
++package com.mygdx.game;
++
++import com.badlogic.gdx.Input.Buttons;
++import com.badlogic.gdx.Input.Keys;
++import com.mygdx.SimpleUIPack.InputProcessorBase;
++
++public class InputProcessorInterior extends InputProcessorBase
++{
++	private final ScreenInterior screen;
++	private boolean up, down, left, right;
++
++	public InputProcessorInterior(ScreenInterior screen)
++	{
++		super(screen);
++		this.screen = screen;
++	}
++
++	@Override
++	public void setActive(boolean b)
++	{
++		up = down = left = right = false;
++		super.setActive(b);
++	}
++
++	@Override
++	public boolean keyDown(int k)
++	{
++		if(!getActive()) return false;
++		if(k == Keys.E)
++		{
++			screen.use();
++			return true;
++		}
++		if(k == Keys.ESCAPE)
++		{
++			screen.getMainApp().triggerAction("undock");
++			return true;
++		}
++		if(k >= Keys.NUM_1 && k <= Keys.NUM_9)
++		{
++			screen.select(k - Keys.NUM_1);
++			return true;
++		}
++		return press(k, true) || super.keyDown(k);
++	}
++
++	@Override
++	public boolean keyUp(int k)
++	{
++		return getActive() && (press(k, false) || super.keyUp(k));
++	}
++
++	private boolean press(int k, boolean held)
++	{
++		if(k == Keys.W || k == Keys.UP) up = held;
++		else if(k == Keys.S || k == Keys.DOWN) down = held;
++		else if(k == Keys.A || k == Keys.LEFT) left = held;
++		else if(k == Keys.D || k == Keys.RIGHT) right = held;
++		else return false;
++		screen.setKeys(up, down, left, right);
++		return true;
++	}
++
++	@Override
++	public boolean touchDown(int x, int y, int pointer, int button)
++	{
++		if(getActive() && (button == Buttons.LEFT || button == Buttons.RIGHT) && screen.click(x, y, button == Buttons.RIGHT))
++		{
++			return true;
++		}
++		return super.touchDown(x, y, pointer, button);
++	}
++}
+diff --git a/core/src/com/mygdx/game/MainApp.java b/core/src/com/mygdx/game/MainApp.java
+index 017b071..e4d6b88 100644
+--- a/core/src/com/mygdx/game/MainApp.java
++++ b/core/src/com/mygdx/game/MainApp.java
+@@ -53,6 +53,7 @@ public class MainApp extends Game
+ 	public ScreenEditor eScreen;
+ 	public ScreenDamageTest dScreen;
+ 	public ScreenField fScreen;
++	public ScreenInterior iScreen;
+ 	
+ 	public ArrayList<ScreenBase> screens = new ArrayList<ScreenBase>();
+ 	public ArrayList<String> worldNames = new ArrayList<String>();
+@@ -126,6 +127,7 @@ public class MainApp extends Game
+ 		eScreen = addScreen("ui/editor.json", ScreenEditor.class);
+ 		dScreen = addScreen("ui/damage_test.json", ScreenDamageTest.class);
+ 		fScreen = addScreen("ui/field.json", ScreenField.class);
++		iScreen = addScreen("ui/interior.json", ScreenInterior.class);
+ 		
+ 		changeScreen("MainMenu");
+ 	}
+@@ -146,6 +148,8 @@ public class MainApp extends Game
+ 				? new InputProcessorEditor((ScreenEditor) screen)
+ 				: screen instanceof ScreenField
+ 				? new InputProcessorField((ScreenField) screen)
++				: screen instanceof ScreenInterior
++				? new InputProcessorInterior((ScreenInterior) screen)
+ 				: new InputProcessorBase(screen));
+ 		return screen;
+ 	}
+diff --git a/core/src/com/mygdx/game/ScreenEditor.java b/core/src/com/mygdx/game/ScreenEditor.java
+index 5c70cdf..23f3c77 100644
+--- a/core/src/com/mygdx/game/ScreenEditor.java
++++ b/core/src/com/mygdx/game/ScreenEditor.java
+@@ -15,7 +15,10 @@ import com.mygdx.SimpleUIPack.uiButton;
+ import com.mygdx.SimpleUIPack.uiDrawPanel;
+ import com.mygdx.SimpleUIPack.uiScrollPanel;
+ import com.mygdx.SimpleUIPack.uiTextField;
++import com.mygdx.game.body.Inventory;
+ import com.mygdx.game.body.Material;
++import com.mygdx.game.body.Resource;
++import com.mygdx.game.body.AsteroidField;
+ import com.mygdx.game.body.PixelBody;
+ import com.mygdx.game.body.ShipSkin;
+ import com.mygdx.game.body.ShipStore;
+@@ -47,6 +50,7 @@ public class ScreenEditor extends ScreenBase
+ 	private Material brushMaterial = Material.HULL;
+ 	private String status = "";
+ 	private boolean listStale = true, lookStale = true;
++	private boolean shipyard; // opened from a station, where ships can be built
+ 
+ 	public ScreenEditor(ArrayList<Object> data)
+ 	{
+@@ -259,23 +263,45 @@ public class ScreenEditor extends ScreenBase
+ 		g.changeScreen("DamageTest");
+ 	}
+ 
+-	/** Makes this drawing the ship you fly, and goes flying. */
++	public void setShipyard(boolean b) { shipyard = b; status = ""; }
++
++	/** Builds the drawing as your ship. The old ship is traded in at full value. */
+ 	public void fly()
+ 	{
+ 		PixelBody ship = design();
+-		if(ship == null)
++		if(!shipyard)
++		{
++			status = "Build ships at a station's shipyard.";
++		}
++		else if(ship == null)
+ 		{
+ 			status = "Draw something first.";
+-			return;
+ 		}
+-		try
++		else if(ship.pieceCount() > 1 || ship.workingParts(Material.REACTOR) == 0 || ship.workingParts(Material.ENGINE) == 0)
+ 		{
+-			new ShipStore(g.SaveDir).save(ScreenField.ACTIVE_SHIP, ship);
+-			g.changeScreen("Field");
++			status = "A ship needs to be one piece, with a working reactor and engine.";
+ 		}
+-		catch(IOException e)
++		else
+ 		{
+-			status = "Could not save: " + e.getMessage();
++			AsteroidField field = g.fScreen.ensureField();
++			PixelBody old = field.ship;
++			if(!field.inventory.trade(Inventory.cost(ship), Inventory.cost(old)))
++			{
++				status = "Not enough refined material.";
++				return;
++			}
++			try
++			{
++				new ShipStore(g.SaveDir).save(ScreenField.ACTIVE_SHIP, ship);
++				field.setShip(ship);
++				g.fScreen.save();
++				status = "Built! Undock to fly it.";
++			}
++			catch(IOException e)
++			{
++				field.inventory.trade(Inventory.cost(old), Inventory.cost(ship));
++				status = "Could not save: " + e.getMessage();
++			}
+ 		}
+ 	}
+ 
+@@ -369,14 +395,27 @@ public class ScreenEditor extends ScreenBase
+ 		float y = 420;
+ 		if(ship != null)
+ 		{
+-			font.draw(g.batch, "Pixels needed", 1400, y);
++			font.draw(g.batch, "Pixels", 1400, y);
+ 			for(Material m : Material.values())
+ 			{
+ 				if(m == Material.EMPTY || ship.count(m) == 0) continue;
+ 				boolean broken = m.minPart > 0 && ship.workingParts(m) == 0;
+ 				font.setColor(broken ? Color.RED : Color.WHITE);
+ 				font.draw(g.batch, m.name().replace('_', ' ') + ": " + ship.count(m)
+-						+ (broken ? "  (needs " + m.minPart + " touching)" : ""), 1400, y -= 28);
++						+ (broken ? "  (needs " + m.minPart + " touching)" : ""), 1400, y -= 24);
++			}
++			font.setColor(Color.WHITE);
++			if(shipyard)
++			{
++				AsteroidField field = g.fScreen.ensureField();
++				int[] price = Inventory.cost(ship), back = Inventory.cost(field.ship);
++				font.draw(g.batch, "To build (after trade-in), you have", 1400, y -= 36);
++				for(Resource r : Resource.values())
++				{
++					int due = price[r.ordinal()] - back[r.ordinal()];
++					font.setColor(due > field.inventory.stock(r) ? Color.RED : Color.WHITE);
++					font.draw(g.batch, r + ": " + due + " / " + field.inventory.stock(r), 1400, y -= 24);
++				}
+ 			}
+ 			int pieces = ship.pieceCount();
+ 			if(pieces > 1)
+diff --git a/core/src/com/mygdx/game/ScreenField.java b/core/src/com/mygdx/game/ScreenField.java
+index 04fd7b3..621f81f 100644
+--- a/core/src/com/mygdx/game/ScreenField.java
++++ b/core/src/com/mygdx/game/ScreenField.java
+@@ -1,5 +1,6 @@
+ package com.mygdx.game;
+ 
++import java.io.File;
+ import java.io.IOException;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+@@ -16,6 +17,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
+ import com.mygdx.SimpleUIPack.ScreenBase;
+ import com.mygdx.game.body.AsteroidField;
+ import com.mygdx.game.body.Material;
++import com.mygdx.game.body.Resource;
++import com.mygdx.game.body.SaveGame;
++import com.mygdx.game.body.Station;
+ import com.mygdx.game.body.PixelBody;
+ import com.mygdx.game.body.PixelBodyView;
+ import com.mygdx.game.body.ShipStore;
+@@ -39,6 +43,10 @@ public class ScreenField extends ScreenBase
+ 	private AsteroidField field;
+ 	private float time;
+ 	private boolean up, down, left, right, firing;
++	private PixelBodyView stationView;
++	private Station viewed;
++	private String message = "";
++	private float messageTime, saveTimer;
+ 
+ 	public ScreenField(ArrayList<Object> data)
+ 	{
+@@ -49,25 +57,87 @@ public class ScreenField extends ScreenBase
+ 	public AsteroidField getField() { return field; }
+ 	public void toggleFog()         { foggy = !foggy; }
+ 
+-	public void newField()
++	/** The one game in progress, loaded the first time it is needed. */
++	public AsteroidField ensureField()
++	{
++		if(field == null)
++		{
++			field = new AsteroidField(activeShip(), new Random());
++			try
++			{
++				saveGame().load(field);
++			}
++			catch(IOException e)
++			{
++				Gdx.app.error("ScreenField", "Could not load the saved game", e);
++				say("Could not load your saved game.");
++			}
++		}
++		return field;
++	}
++
++	private SaveGame saveGame()
++	{
++		return new SaveGame(new File(g.SaveDir, "Field"));
++	}
++
++	public void save()
++	{
++		if(field == null) return;
++		try
++		{
++			saveGame().save(field);
++		}
++		catch(IOException e)
++		{
++			Gdx.app.error("ScreenField", "Could not save", e);
++			say("Could not save!");
++		}
++	}
++
++	private PixelBody activeShip()
+ 	{
+-		for(PixelBodyView v : views.values()) v.dispose();
+-		views.clear();
+-		fog.clear();
+-		PixelBody ship = null;
+ 		ShipStore store = new ShipStore(g.SaveDir);
+ 		if(store.exists(ACTIVE_SHIP))
+ 		{
+ 			try
+ 			{
+-				ship = store.load(ACTIVE_SHIP);
++				return store.load(ACTIVE_SHIP);
+ 			}
+ 			catch(IOException e)
+ 			{
+ 				Gdx.app.error("ScreenField", "Could not load your ship", e);
+ 			}
+ 		}
+-		field = new AsteroidField(ship != null ? ship : starterShip(), new Random());
++		return starterShip();
++	}
++
++	public void say(String text)
++	{
++		message = text;
++		messageTime = 4f;
++	}
++
++	public void dock()
++	{
++		if(field.canDock())
++		{
++			field.ship.vx = field.ship.vy = 0;
++			save();
++			g.iScreen.enter(field.station());
++			g.changeScreen("Interior");
++		}
++		else
++		{
++			say("Get closer to a station to dock.");
++		}
++	}
++
++	public void startStation()
++	{
++		String no = field.startStation();
++		say(no == null ? "Station started. Press E to dock and build." : no);
++		save();
+ 	}
+ 
+ 	private static PixelBody starterShip()
+@@ -96,14 +166,23 @@ public class ScreenField extends ScreenBase
+ 	@Override
+ 	public void render(float delta)
+ 	{
++		ensureField();
+ 		if(first)
+ 		{
++			first = false;
+ 			setKeys(false, false, false, false, false);
+-			newField();
+ 		}
+ 		float step = Math.min(Gdx.graphics.getDeltaTime(), 0.05f);
+ 		time += step;
++		int sx = field.sectorX(), sy = field.sectorY();
+ 		field.update(step, (up ? 1 : 0) - (down ? 0.5f : 0), (left ? 1 : 0) - (right ? 1 : 0), firing);
++		messageTime -= step;
++		saveTimer += step;
++		if(saveTimer > 5 || sx != field.sectorX() || sy != field.sectorY())
++		{
++			saveTimer = 0;
++			save();
++		}
+ 
+ 		ScreenUtils.clear(0, 0, 0, 1);
+ 		g.batch.setProjectionMatrix(getCamera().combined);
+@@ -161,6 +240,17 @@ public class ScreenField extends ScreenBase
+ 		{
+ 			view(r.body).draw(g.batch);
+ 		}
++		Station s = field.station();
++		if(s != null)
++		{
++			if(s != viewed)
++			{
++				if(stationView != null) stationView.dispose();
++				stationView = new PixelBodyView(s.grid);
++				viewed = s;
++			}
++			stationView.draw(g.batch);
++		}
+ 		view(field.ship).draw(g.batch);
+ 		g.batch.end();
+ 	}
+@@ -215,12 +305,19 @@ public class ScreenField extends ScreenBase
+ 		font.draw(g.batch, "Speed: " + (int) field.speed() + " px/s", 8, 24);
+ 		font.draw(g.batch, "Sector [" + field.sectorX() + "][" + field.sectorY() + "]", 168, 24);
+ 		float y = getRHeight() - 12;
+-		font.draw(g.batch, "W/S thrust, A/D turn, Space fire, F fog, R new field, Esc menu", 8, y);
+-		font.draw(g.batch, "Cargo", 8, y -= 32);
++		font.draw(g.batch, "W/S thrust, A/D turn, Space fire, E dock, B start a station, F fog, Esc menu", 8, y);
++		font.draw(g.batch, "Ore", 8, y -= 32);
+ 		for(Material m : ORES)
+ 		{
+-			font.draw(g.batch, m.name().replace('_', '-') + ": " + field.cargo(m), 8, y -= 22);
++			font.draw(g.batch, m.name().replace('_', '-') + ": " + field.inventory.ore(m), 8, y -= 22);
++		}
++		font.draw(g.batch, "Refined", 8, y -= 32);
++		for(Resource r : Resource.values())
++		{
++			font.draw(g.batch, r + ": " + field.inventory.stock(r), 8, y -= 22);
+ 		}
++		if(field.canDock()) font.draw(g.batch, "Press E to dock", getRWidth() / 2 - 60, 130);
++		if(messageTime > 0) font.draw(g.batch, message, getRWidth() / 2 - 200, 160);
+ 		font.setColor(Color.RED);
+ 		if(!field.canFly()) font.draw(g.batch, "NO FLIGHT: needs a working reactor and engine", 8, y -= 32);
+ 		if(!field.canShoot()) font.draw(g.batch, "NO WEAPONS: needs a working reactor and weapon", 8, y -= 22);
+diff --git a/core/src/com/mygdx/game/ScreenInterior.java b/core/src/com/mygdx/game/ScreenInterior.java
+new file mode 100644
+index 0000000..6959520
+--- /dev/null
++++ b/core/src/com/mygdx/game/ScreenInterior.java
+@@ -0,0 +1,297 @@
++package com.mygdx.game;
++
++import java.util.ArrayList;
++
++import com.badlogic.gdx.Gdx;
++import com.badlogic.gdx.graphics.Color;
++import com.badlogic.gdx.graphics.OrthographicCamera;
++import com.badlogic.gdx.graphics.g2d.BitmapFont;
++import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
++import com.badlogic.gdx.math.Vector3;
++import com.badlogic.gdx.utils.ScreenUtils;
++import com.mygdx.SimpleUIPack.ScreenBase;
++import com.mygdx.game.body.AsteroidField;
++import com.mygdx.game.body.InteriorArt;
++import com.mygdx.game.body.Inventory;
++import com.mygdx.game.body.Material;
++import com.mygdx.game.body.Resource;
++import com.mygdx.game.body.Station;
++
++/** Inside a station: walk around, use its machines and build onto it. */
++public class ScreenInterior extends ScreenBase
++{
++	private static final int TILE = InteriorArt.TILE;
++	private static final float SPEED = 140f, HALF = 7f;
++	/** How far from yourself you can build, in tiles. */
++	private static final int BUILD_REACH = 6;
++	private static final Material[] PALETTE = { Material.DECK, Material.HULL, Material.REFINERY,
++			Material.SHIPYARD, Material.REACTOR, Material.LIFE_SUPPORT };
++	private static final String[] NAMES = { "Deck", "Wall", "Refinery", "Shipyard", "Reactor", "Life support" };
++	private static final int SLOT = 150, BAR_X = 510, BAR_Y = 24;
++
++	private final MainApp g;
++	private final OrthographicCamera view = new OrthographicCamera(MainApp.rwidth, MainApp.rheight);
++	private final Color scratch = new Color();
++	private final InteriorArt.Sink sink;
++	private Station station;
++	private float px, py;
++	private boolean up, down, left, right, facingLeft;
++	private int selected;
++	private String message = "";
++	private float messageTime;
++
++	public ScreenInterior(ArrayList<Object> data)
++	{
++		super(data);
++		g = (MainApp) getMainApp();
++		sink = new InteriorArt.Sink()
++		{
++			@Override
++			public void rect(float x, float y, float w, float h, int rgba)
++			{
++				Color.rgba8888ToColor(scratch, rgba);
++				g.shape.setColor(scratch);
++				g.shape.rect(x, y, w, h);
++			}
++		};
++	}
++
++	/** Comes in through the dock. */
++	public void enter(Station s)
++	{
++		station = s;
++		selected = 0;
++		message = "";
++		setKeys(false, false, false, false);
++		int found = 0;
++		float sx = 0, sy = 0;
++		for(int y = 0; y < Station.SIZE; y++)
++		{
++			for(int x = 0; x < Station.SIZE; x++)
++			{
++				if(s.grid.get(x, y) == Material.DOCK)
++				{
++					sx += x + 0.5f;
++					sy += y + 0.5f;
++					found++;
++				}
++			}
++		}
++		px = sx / found * TILE;
++		py = sy / found * TILE;
++		follow();
++	}
++
++	public float playerY()   { return py; }
++	public int tileX()       { return (int) (px / TILE); }
++	public int tileY()       { return (int) (py / TILE); }
++	public String message()  { return messageTime > 0 ? message : ""; }
++
++	/** Puts the player in the middle of a tile. */
++	public void place(int x, int y)
++	{
++		px = (x + 0.5f) * TILE;
++		py = (y + 0.5f) * TILE;
++		follow();
++	}
++
++	/** Where on screen (mouse coordinates) the middle of a tile is. */
++	public Vector3 screenOf(int x, int y)
++	{
++		Vector3 p = view.project(new Vector3((x + 0.5f) * TILE, (y + 0.5f) * TILE, 0));
++		p.y = Gdx.graphics.getHeight() - p.y;
++		return p;
++	}
++
++	public void setKeys(boolean up, boolean down, boolean left, boolean right)
++	{
++		this.up = up;
++		this.down = down;
++		this.left = left;
++		this.right = right;
++	}
++
++	public void select(int i)
++	{
++		if(i >= 0 && i < PALETTE.length) selected = i;
++	}
++
++	private void say(String text)
++	{
++		message = text;
++		messageTime = 4f;
++	}
++
++	/** Leaves, or works whatever machine is next to you. */
++	public void use()
++	{
++		int x = tileX(), y = tileY();
++		if(station.grid.get(x, y) == Material.DOCK)
++		{
++			g.triggerAction("undock");
++			return;
++		}
++		for(int oy = -1; oy <= 1; oy++)
++		{
++			for(int ox = -1; ox <= 1; ox++)
++			{
++				Material m = station.grid.get(x + ox, y + oy);
++				if(m != Material.REFINERY && m != Material.SHIPYARD) continue;
++				if(station.grid.count(m) < Station.MACHINE_SIZE)
++				{
++					say("It takes " + Station.MACHINE_SIZE + " " + m.name().toLowerCase() + " pixels to work.");
++				}
++				else if(m == Material.REFINERY)
++				{
++					int n = g.fScreen.ensureField().inventory.refine();
++					say(n > 0 ? "Refined " + n + " ore." : "You have no ore to refine.");
++					g.fScreen.save();
++				}
++				else
++				{
++					setKeys(false, false, false, false);
++					g.eScreen.setShipyard(true);
++					g.changeScreen("Editor");
++				}
++				return;
++			}
++		}
++		say("Nothing to use here.");
++	}
++
++	/** A mouse click: pick from the bar, or build or remove at the tile under the mouse. */
++	public boolean click(int screenX, int screenY, boolean removing)
++	{
++		Vector3 ui = getCamera().unproject(new Vector3(screenX, screenY, 0));
++		if(!station.home && ui.y >= BAR_Y && ui.y < BAR_Y + 44 && ui.x >= BAR_X && ui.x < BAR_X + SLOT * PALETTE.length)
++		{
++			select((int) ((ui.x - BAR_X) / SLOT));
++			return true;
++		}
++		// the bottom strip belongs to the bar and buttons
++		if(ui.y < 120) return false;
++		Vector3 at = view.unproject(new Vector3(screenX, screenY, 0));
++		int x = (int) Math.floor(at.x / TILE), y = (int) Math.floor(at.y / TILE);
++		if(Math.abs(x - tileX()) > BUILD_REACH || Math.abs(y - tileY()) > BUILD_REACH)
++		{
++			say("Too far away.");
++		}
++		else if(!removing && x == tileX() && y == tileY())
++		{
++			say("You're standing there.");
++		}
++		else if(removing && x == tileX() && y == tileY())
++		{
++			say("Not while you're standing on it.");
++		}
++		else
++		{
++			Inventory inventory = g.fScreen.ensureField().inventory;
++			String no = removing ? station.remove(x, y, inventory) : station.place(x, y, PALETTE[selected], inventory);
++			if(no != null) say(no);
++			else g.fScreen.save();
++		}
++		return true;
++	}
++
++	// the player is a little square, and can only be where all four corners are on floor
++	private boolean fits(float x, float y)
++	{
++		for(int i = 0; i < 4; i++)
++		{
++			float cx = x + ((i & 1) == 0 ? -HALF : HALF), cy = y + ((i & 2) == 0 ? -HALF : HALF);
++			if(!Station.walkable(station.grid.get((int) Math.floor(cx / TILE), (int) Math.floor(cy / TILE)))) return false;
++		}
++		return true;
++	}
++
++	private void walk(float delta)
++	{
++		float dx = (right ? 1 : 0) - (left ? 1 : 0), dy = (up ? 1 : 0) - (down ? 1 : 0);
++		if(dx != 0) facingLeft = dx < 0;
++		// one axis at a time, so you slide along walls
++		if(fits(px + dx * SPEED * delta, py)) px += dx * SPEED * delta;
++		if(fits(px, py + dy * SPEED * delta)) py += dy * SPEED * delta;
++	}
++
++	private void follow()
++	{
++		view.position.set(px, py, 0);
++		view.update();
++	}
++
++	@Override
++	public void render(float delta)
++	{
++		float step = Math.min(Gdx.graphics.getDeltaTime(), 0.05f);
++		messageTime -= step;
++		walk(step);
++		follow();
++
++		ScreenUtils.clear(0, 0, 0, 1);
++		g.shape.setProjectionMatrix(view.combined);
++		g.shape.begin(ShapeType.Filled);
++		int reachX = MainApp.rwidth / TILE / 2 + 2, reachY = MainApp.rheight / TILE / 2 + 2;
++		for(int y = tileY() - reachY; y <= tileY() + reachY; y++)
++		{
++			for(int x = tileX() - reachX; x <= tileX() + reachX; x++)
++			{
++				InteriorArt.tile(station, x, y, sink);
++			}
++		}
++		InteriorArt.person(px, py, facingLeft, sink);
++		g.shape.end();
++		drawStatus();
++		super.render(delta);
++	}
++
++	private void drawStatus()
++	{
++		BitmapFont font = g.getFont();
++		AsteroidField field = g.fScreen.ensureField();
++		g.shape.setProjectionMatrix(getCamera().combined);
++		if(!station.home)
++		{
++			g.shape.begin(ShapeType.Filled);
++			for(int i = 0; i < PALETTE.length; i++)
++			{
++				g.shape.setColor(i == selected ? Color.GRAY : Color.DARK_GRAY);
++				g.shape.rect(BAR_X + i * SLOT, BAR_Y, SLOT - 6, 44);
++				Color.rgba8888ToColor(scratch, PALETTE[i].rgba);
++				g.shape.setColor(scratch);
++				g.shape.rect(BAR_X + i * SLOT + 8, BAR_Y + 12, 20, 20);
++			}
++			g.shape.end();
++		}
++		font.setColor(Color.WHITE);
++		font.getData().setScale(0.75f);
++		g.batch.setProjectionMatrix(getCamera().combined);
++		g.batch.begin();
++		float y = getRHeight() - 12;
++		font.draw(g.batch, station.home ? "Home station. WASD walk, E use or leave at the dock."
++				: "Your station. WASD walk, E use or leave, left click build, right click remove, 1-6 choose.", 8, y);
++		font.draw(g.batch, "Orange: refinery    Blue: shipyard    Yellow stripes: dock", 8, y -= 24);
++		y -= 12;
++		for(Resource r : Resource.values())
++		{
++			font.draw(g.batch, r + ": " + field.inventory.stock(r) + "   (ore " + field.inventory.ore(r.ore) + ")", 8, y -= 22);
++		}
++		if(!station.home)
++		{
++			for(int i = 0; i < PALETTE.length; i++)
++			{
++				font.draw(g.batch, (i + 1) + " " + NAMES[i], BAR_X + i * SLOT + 34, BAR_Y + 30);
++			}
++			int[] cost = Inventory.cost(PALETTE[selected]);
++			StringBuilder each = new StringBuilder("Each costs");
++			for(Resource r : Resource.values())
++			{
++				if(cost[r.ordinal()] > 0) each.append(' ').append(cost[r.ordinal()]).append(' ').append(r.name().toLowerCase());
++			}
++			font.draw(g.batch, each, BAR_X, BAR_Y + 70);
++		}
++		if(messageTime > 0) font.draw(g.batch, message, getRWidth() / 2 - 150, 150);
++		g.batch.end();
++		font.getData().setScale(1f);
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/AsteroidField.java b/core/src/com/mygdx/game/body/AsteroidField.java
+index 832a974..4e0f165 100644
+--- a/core/src/com/mygdx/game/body/AsteroidField.java
++++ b/core/src/com/mygdx/game/body/AsteroidField.java
+@@ -10,6 +10,9 @@ import java.util.Random;
+ /** Everything that happens in the asteroid field: flying, shooting, breaking rock and collecting it. */
+ public class AsteroidField
+ {
++	private static final int HOME_X = 500, HOME_Y = 500;
++	// no asteroids form this close to a station
++	private static final float CLEAR = 110f;
+ 	/** A sector is one screen, as in the rest of the game. */
+ 	public static final float WIDTH = 1920f, HEIGHT = 1080f;
+ 	private static final int ROCKS_PER_SECTOR = 50;
+@@ -48,18 +51,19 @@ public class AsteroidField
+ 		public int amount;
+ 	}
+ 
+-	public final PixelBody ship;
++	public PixelBody ship;
++	public final Inventory inventory = new Inventory();
++	public final Map<String, Station> stations = new HashMap<String, Station>();
+ 	/** The rocks in the sector the ship is in. */
+ 	public List<Rock> rocks;
+ 	private final Map<String, List<Rock>> sectors = new HashMap<String, List<Rock>>();
+-	private int sectorX = 500, sectorY = 500;
++	private int sectorX = HOME_X, sectorY = HOME_Y;
+ 	public final List<Shot> shots = new ArrayList<Shot>();
+ 	public final List<Ore> ore = new ArrayList<Ore>();
+-	private final int[] cargo = new int[Material.values().length];
+ 	private final Random random;
+-	private final int enginePixels;
+-	private final boolean powered;
+-	private final List<float[]> guns;
++	private int enginePixels;
++	private boolean powered;
++	private List<float[]> guns;
+ 	private float cooldown;
+ 
+ 	public AsteroidField(PixelBody ship, Random random)
+@@ -69,9 +73,78 @@ public class AsteroidField
+ 		ship.x = WIDTH / 2;
+ 		ship.y = HEIGHT / 2;
+ 		ship.vx = ship.vy = ship.angle = ship.spin = 0;
++		readShip();
++		addStation(Station.home(HOME_X, HOME_Y, WIDTH / 2 - 110, HEIGHT / 2));
++		enterSector();
++	}
++
++	/** Swaps in a newly built ship, where the old one was. */
++	public void setShip(PixelBody next)
++	{
++		next.x = ship.x;
++		next.y = ship.y;
++		next.angle = ship.angle;
++		next.vx = next.vy = next.spin = 0;
++		ship = next;
++		readShip();
++	}
++
++	private void readShip()
++	{
+ 		powered = ship.workingParts(Material.REACTOR) > 0;
+ 		enginePixels = ship.workingParts(Material.ENGINE) > 0 ? ship.count(Material.ENGINE) : 0;
+ 		guns = ship.muzzles(Material.WEAPON);
++	}
++
++	public void addStation(Station s)
++	{
++		stations.put(s.sectorX + "," + s.sectorY, s);
++		// clear the space around it
++		List<Rock> here = sectors.get(s.sectorX + "," + s.sectorY);
++		if(here != null)
++		{
++			for(Iterator<Rock> it = here.iterator(); it.hasNext();)
++			{
++				Rock r = it.next();
++				if(Math.hypot(r.body.x - s.anchorX, r.body.y - s.anchorY) < CLEAR) it.remove();
++			}
++		}
++	}
++
++	/** The station in this sector, or null. */
++	public Station station()
++	{
++		return stations.get(sectorX + "," + sectorY);
++	}
++
++	public boolean canDock()
++	{
++		Station s = station();
++		return s != null && Math.hypot(ship.x - s.grid.x, ship.y - s.grid.y) < s.grid.reach() + 90;
++	}
++
++	/** Builds the start of a station where the ship is. Returns why not, or null. */
++	public String startStation()
++	{
++		if(station() != null) return "This sector already has a station.";
++		PixelBody seed = Station.seed();
++		int[] price = Inventory.cost(seed);
++		if(!inventory.trade(price, new int[price.length]))
++		{
++			return "Starting a station takes " + price[0] + " metal and " + price[3] + " composite.";
++		}
++		addStation(new Station(sectorX, sectorY, ship.x, ship.y, false, seed));
++		return null;
++	}
++
++	public void jumpTo(int sx, int sy, float x, float y)
++	{
++		sectorX = sx;
++		sectorY = sy;
++		ship.x = x;
++		ship.y = y;
++		shots.clear();
++		ore.clear();
+ 		enterSector();
+ 	}
+ 
+@@ -81,7 +154,6 @@ public class AsteroidField
+ 
+ 	public boolean canFly()   { return powered && enginePixels > 0; }
+ 	public boolean canShoot() { return powered && !guns.isEmpty(); }
+-	public int cargo(Material m) { return cargo[m.ordinal()]; }
+ 
+ 	// sectors are made the first time they are visited and remembered after that
+ 	private void enterSector()
+@@ -101,7 +173,9 @@ public class AsteroidField
+ 				for(int tries = 0; tries < 40; tries++)
+ 				{
+ 					float x = 32 + random.nextFloat() * (WIDTH - 64), y = 32 + random.nextFloat() * (HEIGHT - 64);
+-					if(clearOfRocks(x, y) && Math.hypot(x - ship.x, y - ship.y) > 110)
++					Station s = station();
++					if(clearOfRocks(x, y) && Math.hypot(x - ship.x, y - ship.y) > 110
++							&& (s == null || Math.hypot(x - s.anchorX, y - s.anchorY) > CLEAR + 30))
+ 					{
+ 						add(forge, Integer.MAX_VALUE, x, y);
+ 						break;
+@@ -163,6 +237,17 @@ public class AsteroidField
+ 			r.body.update(delta);
+ 			r.body.x = (r.body.x + WIDTH) % WIDTH;
+ 			r.body.y = (r.body.y + HEIGHT) % HEIGHT;
++			Station s = station();
++			if(s != null)
++			{
++				// drifting rock turns away from the station
++				float dx = r.body.x - s.grid.x, dy = r.body.y - s.grid.y;
++				if(Math.hypot(dx, dy) < s.grid.reach() + r.body.reach() && r.body.vx * dx + r.body.vy * dy < 0)
++				{
++					r.body.vx = -r.body.vx;
++					r.body.vy = -r.body.vy;
++				}
++			}
+ 			if(r.forge != null)
+ 			{
+ 				r.pending += delta * GRAINS_PER_SECOND;
+@@ -335,7 +420,7 @@ public class AsteroidField
+ 			float distance = (float) Math.sqrt(dx * dx + dy * dy);
+ 			if(distance < ship.reach() * 0.5f + 4)
+ 			{
+-				cargo[o.material.ordinal()] += o.amount;
++				inventory.addOre(o.material, o.amount);
+ 				it.remove();
+ 				continue;
+ 			}
+diff --git a/core/src/com/mygdx/game/body/InteriorArt.java b/core/src/com/mygdx/game/body/InteriorArt.java
+new file mode 100644
+index 0000000..837a819
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/InteriorArt.java
+@@ -0,0 +1,63 @@
++package com.mygdx.game.body;
++
++/** How the inside of a station looks. Draws each tile as plain rectangles. */
++public final class InteriorArt
++{
++	/** Size of one station pixel when you are inside. */
++	public static final int TILE = 24;
++
++	public interface Sink
++	{
++		/** x and y are the bottom left corner, in interior units. */
++		void rect(float x, float y, float w, float h, int rgba);
++	}
++
++	public static void tile(Station s, int cx, int cy, Sink out)
++	{
++		Material m = s.grid.get(cx, cy);
++		if(m == Material.EMPTY) return;
++		float x = cx * TILE, y = cy * TILE;
++		int grain = (int) (AsteroidForge.corner(cx, cy, 31) * 8);
++		switch(m)
++		{
++			case DECK:
++				out.rect(x, y, TILE, TILE, grey(0x26 + grain));
++				out.rect(x + 1, y + 1, TILE - 2, TILE - 2, grey(0x30 + grain));
++				out.rect(x + 3, y + 3, 2, 2, grey(0x4a));
++				break;
++			case DOCK:
++				out.rect(x, y, TILE, TILE, 0x2a2a2eff);
++				for(int i = 0; i < 3; i++)
++				{
++					out.rect(x + i * 8, y + 4, 4, TILE - 8, 0xb09030ff);
++				}
++				break;
++			case HULL:
++				out.rect(x, y, TILE, TILE, 0x1d1d1dff);
++				out.rect(x + 2, y + 6, TILE - 4, TILE - 8, 0x686868ff);
++				out.rect(x + 2, y + 2, TILE - 4, 4, 0x393939ff);
++				break;
++			default:
++				int color = m == Material.REACTOR ? 0x62e5f7ff : m == Material.REFINERY ? 0xe08a2cff
++						: m == Material.SHIPYARD ? 0x6797ccff : m == Material.LIFE_SUPPORT ? 0x4a9a60ff : m.rgba;
++				out.rect(x, y, TILE, TILE, 0x1d1d1dff);
++				out.rect(x + 2, y + 2, TILE - 4, TILE - 4, 0x525254ff);
++				out.rect(x + 6, y + 6, TILE - 12, TILE - 12, color);
++		}
++	}
++
++	/** A small person in a suit, centered on x, y. */
++	public static void person(float x, float y, boolean facingLeft, Sink out)
++	{
++		out.rect(x - 5, y - 9, 4, 6, 0x8a8a8eff);   // legs
++		out.rect(x + 1, y - 9, 4, 6, 0x8a8a8eff);
++		out.rect(x - 7, y - 4, 14, 10, 0xc8c8ccff); // body
++		out.rect(x - 5, y + 5, 10, 9, 0xe8e8ecff);  // helmet
++		out.rect(facingLeft ? x - 5 : x - 1, y + 7, 6, 4, 0x2c3c8cff); // visor
++	}
++
++	private static int grey(int v)
++	{
++		return v << 24 | v << 16 | (v + 4) << 8 | 255;
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/Inventory.java b/core/src/com/mygdx/game/body/Inventory.java
+new file mode 100644
+index 0000000..2fc9da0
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/Inventory.java
+@@ -0,0 +1,73 @@
++package com.mygdx.game.body;
++
++/** What the player is carrying: raw ore by the pixel, and refined stock. */
++public class Inventory
++{
++	private final int[] ore = new int[Material.values().length];
++	private final int[] stock = new int[Resource.values().length];
++
++	public int ore(Material m)            { return ore[m.ordinal()]; }
++	public void addOre(Material m, int n) { ore[m.ordinal()] += n; }
++	public int stock(Resource r)          { return stock[r.ordinal()]; }
++	public void add(Resource r, int n)    { stock[r.ordinal()] += n; }
++
++	/** Turns all ore into stock, one for one. Returns how much was refined. */
++	public int refine()
++	{
++		int total = 0;
++		for(Resource r : Resource.values())
++		{
++			int n = ore[r.ore.ordinal()];
++			stock[r.ordinal()] += n;
++			ore[r.ore.ordinal()] = 0;
++			total += n;
++		}
++		return total;
++	}
++
++	/** What one pixel of a material takes to build, in Resource order. */
++	public static int[] cost(Material m)
++	{
++		// metal, glass, water, composite
++		switch(m)
++		{
++			case HULL: case DOCK:                      return new int[] { 1, 0, 0, 0 };
++			case DECK:                                 return new int[] { 0, 0, 0, 1 };
++			case REACTOR: case WEAPON:
++			case REFINERY: case SHIPYARD:              return new int[] { 1, 1, 0, 0 };
++			case ENGINE:                               return new int[] { 1, 0, 1, 0 };
++			case LIFE_SUPPORT:                         return new int[] { 0, 0, 1, 1 };
++			default:                                   return new int[] { 0, 0, 0, 0 };
++		}
++	}
++
++	public static int[] cost(PixelBody body)
++	{
++		int[] total = new int[Resource.values().length];
++		if(body == null) return total;
++		for(Material m : Material.values())
++		{
++			int n = body.count(m);
++			int[] each = cost(m);
++			for(int i = 0; i < total.length; i++)
++			{
++				total[i] += each[i] * n;
++			}
++		}
++		return total;
++	}
++
++	/** Pays the price less what is traded in, which may pay some back. Nothing changes if it is too dear. */
++	public boolean trade(int[] price, int[] tradeIn)
++	{
++		for(int i = 0; i < stock.length; i++)
++		{
++			if(price[i] - tradeIn[i] > stock[i]) return false;
++		}
++		for(int i = 0; i < stock.length; i++)
++		{
++			stock[i] -= price[i] - tradeIn[i];
++		}
++		return true;
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/Material.java b/core/src/com/mygdx/game/body/Material.java
+index d9854d7..41c8d12 100644
+--- a/core/src/com/mygdx/game/body/Material.java
++++ b/core/src/com/mygdx/game/body/Material.java
+@@ -14,7 +14,12 @@ public enum Material
+ 	ICE('I', 0xa8d8f0ff, 0),
+ 	CARBON('C', 0x4a423cff, 0),
+ 	SILICATE('S', 0xa08a6aff, 0),
+-	IRON_NICKEL('N', 0xb8a89cff, 0);
++	IRON_NICKEL('N', 0xb8a89cff, 0),
++	// station only
++	DECK('D', 0x404046ff, 0),
++	DOCK('K', 0xb09030ff, 0),
++	REFINERY('F', 0xe08a2cff, 0),
++	SHIPYARD('Y', 0x6797ccff, 0);
+ 
+ 	// values() copies the array on every call, so keep one
+ 	private static final Material[] ALL = values();
+diff --git a/core/src/com/mygdx/game/body/Resource.java b/core/src/com/mygdx/game/body/Resource.java
+new file mode 100644
+index 0000000..3e319d3
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/Resource.java
+@@ -0,0 +1,17 @@
++package com.mygdx.game.body;
++
++/** Refined material, and the asteroid ore each comes from. */
++public enum Resource
++{
++	METAL(Material.IRON_NICKEL),
++	GLASS(Material.SILICATE),
++	WATER(Material.ICE),
++	COMPOSITE(Material.CARBON);
++
++	public final Material ore;
++
++	Resource(Material ore)
++	{
++		this.ore = ore;
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/SaveGame.java b/core/src/com/mygdx/game/body/SaveGame.java
+new file mode 100644
+index 0000000..e6f60aa
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/SaveGame.java
+@@ -0,0 +1,74 @@
++package com.mygdx.game.body;
++
++import java.io.File;
++import java.io.IOException;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.util.ArrayList;
++import java.util.List;
++
++/** Keeps where you are, what you carry and the stations you have built. Asteroids are not saved. */
++public class SaveGame
++{
++	private final File folder;
++	private final ShipStore stations;
++
++	public SaveGame(File folder)
++	{
++		this.folder = folder;
++		this.stations = new ShipStore(new File(folder, "stations"));
++	}
++
++	public void save(AsteroidField field) throws IOException
++	{
++		if(!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Could not create " + folder);
++		List<String> lines = new ArrayList<String>();
++		lines.add("at " + field.sectorX() + " " + field.sectorY() + " " + field.ship.x + " " + field.ship.y);
++		for(Material m : Material.values())
++		{
++			if(field.inventory.ore(m) > 0) lines.add("ore " + m.name() + " " + field.inventory.ore(m));
++		}
++		for(Resource r : Resource.values())
++		{
++			lines.add("stock " + r.name() + " " + field.inventory.stock(r));
++		}
++		for(Station s : field.stations.values())
++		{
++			if(s.home) continue;
++			String name = s.sectorX + "_" + s.sectorY;
++			stations.save(name, s.grid);
++			lines.add("station " + s.sectorX + " " + s.sectorY + " " + s.anchorX + " " + s.anchorY);
++		}
++		Files.write(new File(folder, "game.txt").toPath(), lines, StandardCharsets.UTF_8);
++	}
++
++	/** Puts a saved game back into a newly made field. Does nothing if there is none. */
++	public void load(AsteroidField field) throws IOException
++	{
++		File file = new File(folder, "game.txt");
++		if(!file.exists()) return;
++		for(String line : Files.readAllLines(file.toPath(), StandardCharsets.UTF_8))
++		{
++			String[] p = line.split(" ");
++			try
++			{
++				if(p[0].equals("ore")) field.inventory.addOre(Material.valueOf(p[1]), Integer.parseInt(p[2]));
++				else if(p[0].equals("stock")) field.inventory.add(Resource.valueOf(p[1]), Integer.parseInt(p[2]));
++				else if(p[0].equals("station"))
++				{
++					int sx = Integer.parseInt(p[1]), sy = Integer.parseInt(p[2]);
++					field.addStation(new Station(sx, sy, Float.parseFloat(p[3]), Float.parseFloat(p[4]), false,
++							stations.load(sx + "_" + sy)));
++				}
++				else if(p[0].equals("at"))
++				{
++					field.jumpTo(Integer.parseInt(p[1]), Integer.parseInt(p[2]), Float.parseFloat(p[3]), Float.parseFloat(p[4]));
++				}
++			}
++			catch(RuntimeException e)
++			{
++				throw new IOException("Bad line in saved game: " + line, e);
++			}
++		}
++	}
++}
+diff --git a/core/src/com/mygdx/game/body/ShipSkin.java b/core/src/com/mygdx/game/body/ShipSkin.java
+index ced9bc1..d003e26 100644
+--- a/core/src/com/mygdx/game/body/ShipSkin.java
++++ b/core/src/com/mygdx/game/body/ShipSkin.java
+@@ -40,6 +40,14 @@ public final class ShipSkin
+ 				return rock(b, x, y, depth, 0x51241cff);
+ 			case IRON_NICKEL:
+ 				return rock(b, x, y, depth, 0x6a5450ff);
++			case DECK:
++				return depth == 0 ? 0x393939ff : (x + y) % 5 == 0 ? 0x525254ff : 0x454547ff;
++			case DOCK:
++				return 0xe8d24aff;
++			case REFINERY:
++				return depth == 0 ? 0x6a3c18ff : 0xe08a2cff;
++			case SHIPYARD:
++				return depth == 0 ? 0x2c4466ff : 0x6797ccff;
+ 			default:
+ 				int base = HULL[depth];
+ 				// light comes from above
+diff --git a/core/src/com/mygdx/game/body/Station.java b/core/src/com/mygdx/game/body/Station.java
+new file mode 100644
+index 0000000..3f14c9a
+--- /dev/null
++++ b/core/src/com/mygdx/game/body/Station.java
+@@ -0,0 +1,125 @@
++package com.mygdx.game.body;
++
++/**
++ * A space station: one grid of pixels. Outside, each pixel is a pixel of the station in space;
++ * inside, each is a floor tile, wall or machine you can walk around.
++ */
++public class Station
++{
++	public static final int SIZE = 96;
++	/** A refinery or shipyard needs this many pixels to work. */
++	public static final int MACHINE_SIZE = 4;
++
++	public final int sectorX, sectorY;
++	/** Where the middle of the grid sits in its sector. */
++	public final float anchorX, anchorY;
++	public final boolean home;
++	public final PixelBody grid;
++
++	public Station(int sectorX, int sectorY, float anchorX, float anchorY, boolean home, PixelBody grid)
++	{
++		this.sectorX = sectorX;
++		this.sectorY = sectorY;
++		this.anchorX = anchorX;
++		this.anchorY = anchorY;
++		this.home = home;
++		this.grid = grid;
++		settle();
++	}
++
++	// keeps grid cell (SIZE/2, SIZE/2) on the anchor, wherever the center of mass is
++	private void settle()
++	{
++		grid.recenter();
++		grid.x = anchorX + grid.centerX() - SIZE / 2;
++		grid.y = anchorY + grid.centerY() - SIZE / 2;
++	}
++
++	public static boolean walkable(Material m)
++	{
++		return m == Material.DECK || m == Material.DOCK;
++	}
++
++	/** Places a pixel next to what is already there, paying for it. Returns why not, or null. */
++	public String place(int x, int y, Material m, Inventory inventory)
++	{
++		if(home) return "This station can't be modified.";
++		if(x < 0 || y < 0 || x >= SIZE || y >= SIZE) return "That is as far as a station can go.";
++		if(grid.get(x, y) != Material.EMPTY) return "Something is already there.";
++		if(grid.get(x - 1, y) == Material.EMPTY && grid.get(x + 1, y) == Material.EMPTY
++				&& grid.get(x, y - 1) == Material.EMPTY && grid.get(x, y + 1) == Material.EMPTY)
++		{
++			return "It has to touch the station.";
++		}
++		if(!inventory.trade(Inventory.cost(m), new int[Resource.values().length])) return "Not enough refined material.";
++		grid.set(x, y, m);
++		settle();
++		return null;
++	}
++
++	/** Takes a pixel out and gives its material back. Returns why not, or null. */
++	public String remove(int x, int y, Inventory inventory)
++	{
++		if(home) return "This station can't be modified.";
++		Material m = grid.get(x, y);
++		if(m == Material.EMPTY) return null;
++		if(m == Material.DOCK) return "The dock is your way out.";
++		grid.set(x, y, Material.EMPTY);
++		if(grid.pieceCount() > 1)
++		{
++			grid.set(x, y, m);
++			return "That would break the station apart.";
++		}
++		int[] back = Inventory.cost(m);
++		Resource[] all = Resource.values();
++		for(int i = 0; i < all.length; i++)
++		{
++			inventory.add(all[i], back[i]);
++		}
++		settle();
++		return null;
++	}
++
++	/** A small open platform with a dock, to start a new station from. */
++	public static PixelBody seed()
++	{
++		PixelBody g = new PixelBody(SIZE, SIZE);
++		fill(g, 46, 46, 5, 5, Material.DECK);
++		g.set(48, 46, Material.DOCK);
++		return g;
++	}
++
++	/** The station in the starting sector. */
++	public static Station home(int sectorX, int sectorY, float anchorX, float anchorY)
++	{
++		PixelBody g = new PixelBody(SIZE, SIZE);
++		int c = SIZE / 2;
++		for(int y = 0; y < SIZE; y++)
++		{
++			for(int x = 0; x < SIZE; x++)
++			{
++				// an octagon
++				int dx = Math.abs(x - c), dy = Math.abs(y - c);
++				int reach = Math.max(Math.max(dx, dy), (dx + dy) * 7 / 10);
++				if(reach <= 20) g.set(x, y, reach >= 19 ? Material.HULL : Material.DECK);
++			}
++		}
++		fill(g, c - 2, c - 2, 5, 5, Material.REACTOR);
++		fill(g, c - 14, c - 2, 4, 5, Material.REFINERY);
++		fill(g, c + 11, c - 2, 4, 5, Material.SHIPYARD);
++		fill(g, c - 3, c + 12, 7, 3, Material.LIFE_SUPPORT);
++		fill(g, c - 2, c - 18, 5, 1, Material.DOCK);
++		return new Station(sectorX, sectorY, anchorX, anchorY, true, g);
++	}
++
++	private static void fill(PixelBody b, int x, int y, int w, int h, Material m)
++	{
++		for(int cy = y; cy < y + h; cy++)
++		{
++			for(int cx = x; cx < x + w; cx++)
++			{
++				b.set(cx, cy, m);
++			}
++		}
++	}
++}

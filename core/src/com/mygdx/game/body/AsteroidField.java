@@ -10,6 +10,9 @@ import java.util.Random;
 /** Everything that happens in the asteroid field: flying, shooting, breaking rock and collecting it. */
 public class AsteroidField
 {
+	private static final int HOME_X = 500, HOME_Y = 500;
+	// no asteroids form this close to a station
+	private static final float CLEAR = 110f;
 	/** A sector is one screen, as in the rest of the game. */
 	public static final float WIDTH = 1920f, HEIGHT = 1080f;
 	private static final int ROCKS_PER_SECTOR = 50;
@@ -48,18 +51,19 @@ public class AsteroidField
 		public int amount;
 	}
 
-	public final PixelBody ship;
+	public PixelBody ship;
+	public final Inventory inventory = new Inventory();
+	public final Map<String, Station> stations = new HashMap<String, Station>();
 	/** The rocks in the sector the ship is in. */
 	public List<Rock> rocks;
 	private final Map<String, List<Rock>> sectors = new HashMap<String, List<Rock>>();
-	private int sectorX = 500, sectorY = 500;
+	private int sectorX = HOME_X, sectorY = HOME_Y;
 	public final List<Shot> shots = new ArrayList<Shot>();
 	public final List<Ore> ore = new ArrayList<Ore>();
-	private final int[] cargo = new int[Material.values().length];
 	private final Random random;
-	private final int enginePixels;
-	private final boolean powered;
-	private final List<float[]> guns;
+	private int enginePixels;
+	private boolean powered;
+	private List<float[]> guns;
 	private float cooldown;
 
 	public AsteroidField(PixelBody ship, Random random)
@@ -69,9 +73,78 @@ public class AsteroidField
 		ship.x = WIDTH / 2;
 		ship.y = HEIGHT / 2;
 		ship.vx = ship.vy = ship.angle = ship.spin = 0;
+		readShip();
+		addStation(Station.home(HOME_X, HOME_Y, WIDTH / 2 - 110, HEIGHT / 2));
+		enterSector();
+	}
+
+	/** Swaps in a newly built ship, where the old one was. */
+	public void setShip(PixelBody next)
+	{
+		next.x = ship.x;
+		next.y = ship.y;
+		next.angle = ship.angle;
+		next.vx = next.vy = next.spin = 0;
+		ship = next;
+		readShip();
+	}
+
+	private void readShip()
+	{
 		powered = ship.workingParts(Material.REACTOR) > 0;
 		enginePixels = ship.workingParts(Material.ENGINE) > 0 ? ship.count(Material.ENGINE) : 0;
 		guns = ship.muzzles(Material.WEAPON);
+	}
+
+	public void addStation(Station s)
+	{
+		stations.put(s.sectorX + "," + s.sectorY, s);
+		// clear the space around it
+		List<Rock> here = sectors.get(s.sectorX + "," + s.sectorY);
+		if(here != null)
+		{
+			for(Iterator<Rock> it = here.iterator(); it.hasNext();)
+			{
+				Rock r = it.next();
+				if(Math.hypot(r.body.x - s.anchorX, r.body.y - s.anchorY) < CLEAR) it.remove();
+			}
+		}
+	}
+
+	/** The station in this sector, or null. */
+	public Station station()
+	{
+		return stations.get(sectorX + "," + sectorY);
+	}
+
+	public boolean canDock()
+	{
+		Station s = station();
+		return s != null && Math.hypot(ship.x - s.grid.x, ship.y - s.grid.y) < s.grid.reach() + 90;
+	}
+
+	/** Builds the start of a station where the ship is. Returns why not, or null. */
+	public String startStation()
+	{
+		if(station() != null) return "This sector already has a station.";
+		PixelBody seed = Station.seed();
+		int[] price = Inventory.cost(seed);
+		if(!inventory.trade(price, new int[price.length]))
+		{
+			return "Starting a station takes " + price[0] + " metal and " + price[3] + " composite.";
+		}
+		addStation(new Station(sectorX, sectorY, ship.x, ship.y, false, seed));
+		return null;
+	}
+
+	public void jumpTo(int sx, int sy, float x, float y)
+	{
+		sectorX = sx;
+		sectorY = sy;
+		ship.x = x;
+		ship.y = y;
+		shots.clear();
+		ore.clear();
 		enterSector();
 	}
 
@@ -81,7 +154,6 @@ public class AsteroidField
 
 	public boolean canFly()   { return powered && enginePixels > 0; }
 	public boolean canShoot() { return powered && !guns.isEmpty(); }
-	public int cargo(Material m) { return cargo[m.ordinal()]; }
 
 	// sectors are made the first time they are visited and remembered after that
 	private void enterSector()
@@ -101,7 +173,9 @@ public class AsteroidField
 				for(int tries = 0; tries < 40; tries++)
 				{
 					float x = 32 + random.nextFloat() * (WIDTH - 64), y = 32 + random.nextFloat() * (HEIGHT - 64);
-					if(clearOfRocks(x, y) && Math.hypot(x - ship.x, y - ship.y) > 110)
+					Station s = station();
+					if(clearOfRocks(x, y) && Math.hypot(x - ship.x, y - ship.y) > 110
+							&& (s == null || Math.hypot(x - s.anchorX, y - s.anchorY) > CLEAR + 30))
 					{
 						add(forge, Integer.MAX_VALUE, x, y);
 						break;
@@ -163,6 +237,17 @@ public class AsteroidField
 			r.body.update(delta);
 			r.body.x = (r.body.x + WIDTH) % WIDTH;
 			r.body.y = (r.body.y + HEIGHT) % HEIGHT;
+			Station s = station();
+			if(s != null)
+			{
+				// drifting rock turns away from the station
+				float dx = r.body.x - s.grid.x, dy = r.body.y - s.grid.y;
+				if(Math.hypot(dx, dy) < s.grid.reach() + r.body.reach() && r.body.vx * dx + r.body.vy * dy < 0)
+				{
+					r.body.vx = -r.body.vx;
+					r.body.vy = -r.body.vy;
+				}
+			}
 			if(r.forge != null)
 			{
 				r.pending += delta * GRAINS_PER_SECOND;
@@ -335,7 +420,7 @@ public class AsteroidField
 			float distance = (float) Math.sqrt(dx * dx + dy * dy);
 			if(distance < ship.reach() * 0.5f + 4)
 			{
-				cargo[o.material.ordinal()] += o.amount;
+				inventory.addOre(o.material, o.amount);
 				it.remove();
 				continue;
 			}

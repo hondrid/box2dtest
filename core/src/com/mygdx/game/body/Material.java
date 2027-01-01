@@ -14,7 +14,12 @@ public enum Material
 	ICE('I', 0xa8d8f0ff, 0),
 	CARBON('C', 0x4a423cff, 0),
 	SILICATE('S', 0xa08a6aff, 0),
-	IRON_NICKEL('N', 0xb8a89cff, 0);
+	IRON_NICKEL('N', 0xb8a89cff, 0),
+	// station only
+	DECK('D', 0x404046ff, 0),
+	DOCK('K', 0xb09030ff, 0),
+	REFINERY('F', 0xe08a2cff, 0),
+	SHIPYARD('Y', 0x6797ccff, 0);
 
 	// values() copies the array on every call, so keep one
 	private static final Material[] ALL = values();

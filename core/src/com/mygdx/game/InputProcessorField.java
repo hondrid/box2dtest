@@ -28,12 +28,18 @@ public class InputProcessorField extends InputProcessorBase
 		if(!getActive()) return false;
 		if(k == Keys.ESCAPE)
 		{
+			screen.save();
 			screen.getMainApp().triggerAction("openMainMenu");
 			return true;
 		}
-		if(k == Keys.R)
+		if(k == Keys.E)
 		{
-			screen.newField();
+			screen.dock();
+			return true;
+		}
+		if(k == Keys.B)
+		{
+			screen.startStation();
 			return true;
 		}
 		if(k == Keys.F)

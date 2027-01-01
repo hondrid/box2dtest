@@ -15,7 +15,10 @@ import com.mygdx.SimpleUIPack.uiButton;
 import com.mygdx.SimpleUIPack.uiDrawPanel;
 import com.mygdx.SimpleUIPack.uiScrollPanel;
 import com.mygdx.SimpleUIPack.uiTextField;
+import com.mygdx.game.body.Inventory;
 import com.mygdx.game.body.Material;
+import com.mygdx.game.body.Resource;
+import com.mygdx.game.body.AsteroidField;
 import com.mygdx.game.body.PixelBody;
 import com.mygdx.game.body.ShipSkin;
 import com.mygdx.game.body.ShipStore;
@@ -47,6 +50,7 @@ public class ScreenEditor extends ScreenBase
 	private Material brushMaterial = Material.HULL;
 	private String status = "";
 	private boolean listStale = true, lookStale = true;
+	private boolean shipyard; // opened from a station, where ships can be built
 
 	public ScreenEditor(ArrayList<Object> data)
 	{
@@ -259,23 +263,45 @@ public class ScreenEditor extends ScreenBase
 		g.changeScreen("DamageTest");
 	}
 
-	/** Makes this drawing the ship you fly, and goes flying. */
+	public void setShipyard(boolean b) { shipyard = b; status = ""; }
+
+	/** Builds the drawing as your ship. The old ship is traded in at full value. */
 	public void fly()
 	{
 		PixelBody ship = design();
-		if(ship == null)
+		if(!shipyard)
+		{
+			status = "Build ships at a station's shipyard.";
+		}
+		else if(ship == null)
 		{
 			status = "Draw something first.";
-			return;
 		}
-		try
+		else if(ship.pieceCount() > 1 || ship.workingParts(Material.REACTOR) == 0 || ship.workingParts(Material.ENGINE) == 0)
 		{
-			new ShipStore(g.SaveDir).save(ScreenField.ACTIVE_SHIP, ship);
-			g.changeScreen("Field");
+			status = "A ship needs to be one piece, with a working reactor and engine.";
 		}
-		catch(IOException e)
+		else
 		{
-			status = "Could not save: " + e.getMessage();
+			AsteroidField field = g.fScreen.ensureField();
+			PixelBody old = field.ship;
+			if(!field.inventory.trade(Inventory.cost(ship), Inventory.cost(old)))
+			{
+				status = "Not enough refined material.";
+				return;
+			}
+			try
+			{
+				new ShipStore(g.SaveDir).save(ScreenField.ACTIVE_SHIP, ship);
+				field.setShip(ship);
+				g.fScreen.save();
+				status = "Built! Undock to fly it.";
+			}
+			catch(IOException e)
+			{
+				field.inventory.trade(Inventory.cost(old), Inventory.cost(ship));
+				status = "Could not save: " + e.getMessage();
+			}
 		}
 	}
 
@@ -369,14 +395,27 @@ public class ScreenEditor extends ScreenBase
 		float y = 420;
 		if(ship != null)
 		{
-			font.draw(g.batch, "Pixels needed", 1400, y);
+			font.draw(g.batch, "Pixels", 1400, y);
 			for(Material m : Material.values())
 			{
 				if(m == Material.EMPTY || ship.count(m) == 0) continue;
 				boolean broken = m.minPart > 0 && ship.workingParts(m) == 0;
 				font.setColor(broken ? Color.RED : Color.WHITE);
 				font.draw(g.batch, m.name().replace('_', ' ') + ": " + ship.count(m)
-						+ (broken ? "  (needs " + m.minPart + " touching)" : ""), 1400, y -= 28);
+						+ (broken ? "  (needs " + m.minPart + " touching)" : ""), 1400, y -= 24);
+			}
+			font.setColor(Color.WHITE);
+			if(shipyard)
+			{
+				AsteroidField field = g.fScreen.ensureField();
+				int[] price = Inventory.cost(ship), back = Inventory.cost(field.ship);
+				font.draw(g.batch, "To build (after trade-in), you have", 1400, y -= 36);
+				for(Resource r : Resource.values())
+				{
+					int due = price[r.ordinal()] - back[r.ordinal()];
+					font.setColor(due > field.inventory.stock(r) ? Color.RED : Color.WHITE);
+					font.draw(g.batch, r + ": " + due + " / " + field.inventory.stock(r), 1400, y -= 24);
+				}
 			}
 			int pieces = ship.pieceCount();
 			if(pieces > 1)

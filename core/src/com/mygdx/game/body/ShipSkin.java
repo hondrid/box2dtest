@@ -40,6 +40,14 @@ public final class ShipSkin
 				return rock(b, x, y, depth, 0x51241cff);
 			case IRON_NICKEL:
 				return rock(b, x, y, depth, 0x6a5450ff);
+			case DECK:
+				return depth == 0 ? 0x393939ff : (x + y) % 5 == 0 ? 0x525254ff : 0x454547ff;
+			case DOCK:
+				return 0xe8d24aff;
+			case REFINERY:
+				return depth == 0 ? 0x6a3c18ff : 0xe08a2cff;
+			case SHIPYARD:
+				return depth == 0 ? 0x2c4466ff : 0x6797ccff;
 			default:
 				int base = HULL[depth];
 				// light comes from above

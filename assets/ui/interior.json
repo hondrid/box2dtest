@@ -1,0 +1,10 @@
+{
+  "screen": "Interior",
+  "ui": {
+    "type": "uiPanel",
+    "VRect": { "xs": "0", "ys": "0", "ws": "1920", "hs": "1080" },
+    "subs": [
+      { "type": "uiButton", "label": "Undock", "action": "undock", "bordered": true, "VRect": { "xs": "1780", "ys": "30", "ws": "110", "hs": "32" } }
+    ]
+  }
+}

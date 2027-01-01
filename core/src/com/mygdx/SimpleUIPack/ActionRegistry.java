@@ -24,7 +24,7 @@ public class ActionRegistry
 		registerAction("exitApp", () -> Gdx.app.exit());
 		registerAction("openMainMenu", () -> MA.changeScreen("MainMenu"));
 		registerAction("openSettings", () -> MA.changeScreen("Settings"));
-		registerAction("openEditor", () -> MA.changeScreen("Editor"));
+		registerAction("openEditor", () -> { MA.eScreen.setShipyard(false); MA.changeScreen("Editor"); });
 		registerAction("openWorldGeneration", () -> MA.changeScreen("WorldGeneration"));
 		registerAction("startGame", () -> MA.changeScreen(MA.getWorldsExist() ? "WorldLoad" : "WorldGeneration"));
 		registerAction("createWorld", () -> MA.wgScreen.createWorld());
@@ -51,6 +51,7 @@ public class ActionRegistry
 		registerAction("rotateDesign", () -> MA.eScreen.getCanvas().rotate());
 		registerAction("flyDesign", () -> MA.eScreen.fly());
 		registerAction("openField", () -> MA.changeScreen("Field"));
+		registerAction("undock", () -> MA.changeScreen("Field"));
 		registerAction("testDesign", () -> MA.eScreen.test());
 	}
 
